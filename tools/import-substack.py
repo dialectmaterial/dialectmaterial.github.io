@@ -15,6 +15,7 @@ import argparse
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -48,13 +49,18 @@ def base(pub):
 
 
 def archive(pub):
-    posts, offset = [], 0
+    # Substack pages its archive by cursor: each page returns {"posts": [...], "nextCursor": ...};
+    # the old limit/offset parameters are rejected with HTTP 400 since late November 2026.
+    posts, cursor = [], None
     while True:
-        page = fetch_json(f"{base(pub)}/api/v1/archive?sort=new&limit=50&offset={offset}")
-        if not page:
+        url = f"{base(pub)}/api/v1/archive?sort=new"
+        if cursor:
+            url += "&cursor=" + urllib.parse.quote(cursor)
+        page = fetch_json(url)
+        posts += page.get("posts") or []
+        cursor = page.get("nextCursor")
+        if not cursor:
             return posts
-        posts += page
-        offset += len(page)
 
 
 def wanted(entry, pub):
