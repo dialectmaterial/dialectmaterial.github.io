@@ -792,14 +792,26 @@ image: /assets/share/localai.jpg
   <!-- Extensa band -->
   <section class="lai-extensa" aria-labelledby="extensa-h">
     <div class="wrap lai-extensa-inner">
-      <div>
-        <p class="kicker">From the video · Open source (Apache-2.0)</p>
-        <h2 class="display" id="extensa-h">Extensa: 112–128 tok/s on an 8 GB laptop</h2>
-        <p>A C++20 and CUDA inference engine with no Python runtime, built from scratch to run the 36 GB Qwen4-35B-A3B across VRAM, system RAM, CPU and NVMe SSD. Made for RTX 50-series GPUs, with experimental RTX 30/40 support. It runs on Linux, or on Windows through WSL2; there is no native Windows or macOS build.</p>
-      </div>
-      <div class="lai-extensa-actions">
-        <a class="btn light" href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">View on GitHub ↗</a>
-        <a class="btn light" href="/insta/">Follow @objetlila →</a>
+      <a class="lai-art-card" href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener" aria-label="Extensa on GitHub — open-source C++20 and CUDA local AI inference engine">
+        <div class="lai-art-stage">
+          <iframe src="/localai/extensa-art.html" title="Descartes · Extensa halftone animation" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="lai-art-foot">
+          <span class="lai-art-meta">Extensa · C++20 + CUDA · Apache-2.0 · 112–128 tok/s on 8 GB VRAM</span>
+          <span class="lai-art-cta">github.com/dialectmaterial/extensa ↗</span>
+        </div>
+      </a>
+
+      <div class="lai-extensa-copy">
+        <div>
+          <p class="kicker">From the video · Open source (Apache-2.0)</p>
+          <h2 class="display" id="extensa-h">Extensa: 112–128 tok/s on an 8 GB laptop</h2>
+          <p>A C++20 and CUDA inference engine with no Python runtime, built from scratch to run the 36 GB Qwen4-35B-A3B across VRAM, system RAM, CPU and NVMe SSD. Made for RTX 50-series GPUs, with experimental RTX 30/40 support. It runs on Linux, or on Windows through WSL2; there is no native Windows or macOS build.</p>
+        </div>
+        <div class="lai-extensa-actions">
+          <a class="btn light" href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">View on GitHub ↗</a>
+          <a class="btn light" href="/insta/">Follow @objetlila →</a>
+        </div>
       </div>
     </div>
   </section>
@@ -1293,13 +1305,14 @@ image: /assets/share/localai.jpg
   });
 
   // Mobile dock: show the pick while the result card is still below the fold.
-  var dock = byId("lai-dock");
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) {
-      var en = entries[0];
-      dock.classList.toggle("is-on", !en.isIntersecting && en.boundingClientRect.top > 0);
-    }, { rootMargin: "0px 0px -120px 0px" }).observe(byId("result-card"));
+  var dock = byId("lai-dock"), card = byId("result-card"), queued = false;
+  function placeDock() {
+    queued = false;
+    dock.classList.toggle("is-on", card.getBoundingClientRect().top > window.innerHeight - 120);
   }
+  function queueDock() { if (!queued) { queued = true; requestAnimationFrame(placeDock); } }
+  window.addEventListener("scroll", queueDock, { passive: true });
+  window.addEventListener("resize", queueDock);
   dock.querySelector("a").addEventListener("click", function (e) {
     e.preventDefault();
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1308,5 +1321,6 @@ image: /assets/share/localai.jpg
 
   try { fromQuery(); } catch (e) {}
   render();
+  placeDock();
 })();
 </script>
