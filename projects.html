@@ -1,0 +1,95 @@
+---
+layout: default
+title: Projects
+permalink: /projects/
+sitemap: false
+description: Local AI inference engines, software tools, web archives and visual pieces by Dimitri F. Crooijmans.
+---
+{% assign data = site.data.projects %}
+{% assign lead = data.lead %}
+{% assign lead_url = lead.links.first.url %}
+<section class="wrap block projects-page">
+  <header class="projects-head">
+    <h1 class="display">Projects</h1>
+    <div class="projects-intro">{{ data.intro | markdownify }}</div>
+  </header>
+
+  {% if lead %}
+  <article class="project-lead">
+    {% if lead.image %}
+    <a class="project-frame" href="{{ lead_url }}">
+      <img src="{{ lead.image }}" alt="{{ lead.image_alt | default: lead.title | escape }}" width="2400" height="1350">
+    </a>
+    {% endif %}
+    <div class="project-lead-body">
+      <p class="kicker">{{ lead.kicker }}</p>
+      <h2><a href="{{ lead_url }}">{{ lead.title }}</a></h2>
+      {% if lead.subtitle %}<p class="project-sub">{{ lead.subtitle }}</p>{% endif %}
+      <div class="project-desc">{{ lead.text | markdownify }}</div>
+      {% if lead.facts %}
+      <p class="meta project-facts">{{ lead.facts | join: " · " }}</p>
+      {% endif %}
+      <p class="actions">
+        {% for link in lead.links %}
+        <a class="btn{% unless link.primary %} ghost{% endunless %}" href="{{ link.url }}">{{ link.label }}{% if link.url contains "://" %} ↗{% else %} →{% endif %}</a>
+        {% endfor %}
+      </p>
+    </div>
+  </article>
+  {% endif %}
+
+  {% if data.featured %}
+  <section class="projects-featured" aria-label="Featured projects">
+    {% for item in data.featured %}
+    {% assign item_url = item.links.first.url %}
+    <article class="project-card">
+      {% if item.image %}
+      <a class="project-frame{% if item.image_fit == 'contain' %} is-contain{% endif %}" href="{{ item_url }}">
+        <img src="{{ item.image }}" alt="{{ item.image_alt | default: item.title | escape }}" loading="lazy">
+      </a>
+      {% endif %}
+      <p class="kicker">{{ item.kicker }}</p>
+      <h3><a href="{{ item_url }}">{{ item.title }}</a></h3>
+      <p class="project-desc">{{ item.text }}</p>
+      {% if item.meta %}<p class="meta">{{ item.meta }}</p>{% endif %}
+      <p class="project-links">
+        {% for link in item.links %}
+        <a href="{{ link.url }}">{{ link.label }}{% if link.url contains "://" %} ↗{% else %} →{% endif %}</a>
+        {% endfor %}
+      </p>
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if data.more %}
+  <section class="projects-more index" aria-labelledby="more-work-h">
+    <div class="index-side">
+      <h2 class="display" id="more-work-h">{{ data.more.heading }}</h2>
+      <p>{{ data.more.text }}</p>
+    </div>
+    <div class="index-list">
+      <ol class="project-list">
+        {% for item in data.more.items %}
+        {% assign item_url = item.links.first.url %}
+        <li>
+          <div class="project-row-head">
+            <h3><a href="{{ item_url }}">{{ item.title }}</a></h3>
+            {% if item.year %}<span class="project-year">{{ item.year }}</span>{% endif %}
+          </div>
+          <p class="project-row-desc">{{ item.text }}</p>
+          <div class="project-row-foot">
+            {% if item.kind %}<span class="meta">{{ item.kind }}</span>{% endif %}
+            <span class="project-links">
+              {% for link in item.links %}
+              <a href="{{ link.url }}">{{ link.label }}{% if link.url contains "://" %} ↗{% else %} →{% endif %}</a>
+              {% endfor %}
+            </span>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+  {% endif %}
+</section>

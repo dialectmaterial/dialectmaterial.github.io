@@ -1,0 +1,109 @@
+# The Projects page (actualspirit.com/projects/).
+# Edit freely: lead is the featured spotlight at the top, featured is the
+# two-column visual pair beneath it, and index is the ruled list below.
+# External URLs get a ↗ arrow automatically; internal site paths get →.
+
+intro: >-
+  Local AI inference engines, software tools, web archives and dot-art
+  experiments. Source code lives on
+  [GitHub ↗](https://github.com/dialectmaterial).
+
+lead:
+  kicker: Local AI · C++20 & Blackwell CUDA
+  title: Extensa
+  subtitle: 35B hybrid MoE inference on an 8 GB laptop GPU.
+  text: >-
+    Named after Descartes’ *res extensa*. A modular, zero-Python inference
+    engine that loads raw Hugging Face safetensors directly and pipelines
+    VRAM, pinned RAM, AVX-VNNI CPU cores and NVMe io_uring to run
+    Qwen4-35B-A3B (36 GB weights) at 112–128 tok/s interactive and up to
+    128K context on an 8 GB RTX 5060 Laptop.
+  facts:
+    - 8 GB VRAM
+    - 112–128 tok/s
+    - 128K context
+    - Apache 2.0
+  image: /assets/projects/extensa.png
+  image_alt: Extensa Qwen4-35B-A3B benchmarks on an 8 GB RTX 5060 Laptop GPU
+  links:
+    - label: View on GitHub
+      url: https://github.com/dialectmaterial/extensa
+
+featured:
+  - kicker: Local AI · Zig & Blackwell CUDA
+    title: squid5060
+    text: >-
+      A standalone Zig and Blackwell CUDA engine running Thinking Machines’
+      26.4B Inkling 2 Mini MoE + vision model at 103–107 tok/s and up to
+      256K context inside 8 GB VRAM, with idle-sleep back down to 0.22 GiB.
+    meta: Zig · CUDA sm_120a · Apache 2.0
+    image: /assets/projects/squid5060.png
+    image_alt: squid5060 benchmarks versus llama.cpp on an 8 GB RTX 5060 Laptop GPU
+    links:
+      - label: GitHub
+        url: https://github.com/dialectmaterial/squid5060
+      - label: 8 GB llama.cpp baseline
+        url: https://github.com/dialectmaterial/inkling2-mini-8gb
+
+  - kicker: Software · Rust & Neovim
+    title: Vimniscient
+    text: >-
+      A daily Vim trainer that runs inside your own Neovim, with your config
+      and plugins intact. Real editing tasks, live keystroke counting against
+      a reference solution, mnemonic texts and spaced repetition.
+    meta: Rust · ratatui · Neovim · AGPL-3.0
+    image: /assets/projects/vimniscient.png
+    image_alt: A Vimniscient lesson running inside Neovim with goal, text and keystroke counter
+    image_fit: contain
+    links:
+      - label: vimniscient.com
+        url: https://vimniscient.com/
+      - label: GitHub
+        url: https://github.com/dialectmaterial/Vimniscient
+
+more:
+  heading: More work
+  text: >-
+    Web archives, public benchmarks and small visual pieces hosted on this
+    site.
+  items:
+    - title: roelvanduijn.nl
+      kind: Web · Archive
+      year: 2026
+      text: >-
+        Website and digital archive for Dutch writer and activist Roel van
+        Duijn, co-founder of Provo and the Kabouters.
+      links:
+        - label: Visit site
+          url: https://roelvanduijn.nl/
+        - label: GitHub
+          url: https://github.com/dialectmaterial/roelvanduijn.nl
+
+    - title: Inkling 2 Mini on 8 GB
+      kind: Benchmarks · Write-up
+      year: 2026
+      text: >-
+        Public measurements, launch settings and MoE-cache analysis for
+        running Inkling 2 Mini on an RTX 5060 Laptop with llama.cpp (23 to
+        37 tok/s).
+      links:
+        - label: GitHub
+          url: https://github.com/dialectmaterial/inkling2-mini-8gb
+
+    - title: Open-Source Must Win
+      kind: Dot art · Canvas
+      year: 2026
+      text: >-
+        Halftone dot-art animation built for the browser and hosted here.
+      links:
+        - label: Open piece
+          url: /local/
+
+    - title: A rose is a rose
+      kind: Dot art · Canvas
+      year: 2026
+      text: >-
+        Animated halftone dot-art study of the Actual Spirit rose.
+      links:
+        - label: Open piece
+          url: /a-rose-is-a-rose/
