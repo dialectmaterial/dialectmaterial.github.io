@@ -1,0 +1,1203 @@
+---
+layout: default
+title: Local AI Hardware Picker
+permalink: /localai/
+description: Pick your GPU or Mac RAM to find the fastest open-weight local AI model that fits cleanly on your machine, plus a two-minute offline setup guide.
+---
+<style>
+.lai-page {
+  padding-top: clamp(32px, 5vw, 60px);
+  padding-bottom: clamp(56px, 8vw, 96px);
+}
+.lai-head {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.lai-head h1 {
+  font-size: clamp(42px, 6.2vw, 72px);
+  margin: 10px 0 12px;
+}
+.lai-head .lai-lede {
+  margin: 0;
+  max-width: 40em;
+  color: var(--ink-2);
+  font-size: 18.5px;
+  line-height: 1.55;
+}
+
+.lai-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 4.5vw, 60px);
+  align-items: start;
+  padding-top: 32px;
+}
+
+/* Controls panel */
+.lai-controls {
+  display: grid;
+  gap: 24px;
+}
+.lai-group {
+  display: grid;
+  gap: 10px;
+}
+.lai-group-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lai-group-label .label {
+  color: var(--ink-2);
+}
+.lai-hint {
+  font: 400 13px/1.3 var(--sans);
+  color: var(--muted);
+}
+
+.lai-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lai-pill {
+  font: 500 13.5px/1.2 var(--sans);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--ink);
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lai-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lai-pill[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.lai-pill.is-wide {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.lai-sub {
+  font-size: 11.5px;
+  opacity: 0.72;
+  font-weight: 400;
+}
+
+/* Result card */
+.lai-result {
+  background: var(--paper-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: clamp(22px, 3vw, 32px);
+  display: grid;
+  gap: 20px;
+}
+.lai-res-top {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.lai-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.lai-tag {
+  font: 600 11px/1 var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 5px 8px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  color: var(--accent);
+}
+.lai-spec-echo {
+  font: 500 12.5px/1.3 var(--sans);
+  color: var(--muted);
+}
+.lai-model {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(34px, 4.4vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  margin: 4px 0 0;
+  color: var(--ink);
+}
+.lai-quant {
+  font: 500 14px/1.4 var(--sans);
+  color: var(--accent);
+  margin: 0;
+}
+.lai-why {
+  margin: 6px 0 0;
+  font-size: 16.5px;
+  line-height: 1.56;
+  color: var(--ink-2);
+}
+
+.lai-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.lai-fact {
+  display: grid;
+  gap: 4px;
+}
+.lai-fact dt {
+  font: 600 11px/1.3 var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lai-fact dd {
+  margin: 0;
+  font: 500 14.5px/1.4 var(--sans);
+  color: var(--ink);
+}
+
+.lai-cmd-box {
+  display: grid;
+  gap: 8px;
+}
+.lai-cmd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lai-cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+.lai-cmd-row code {
+  font: 500 13px/1.4 ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lai-copy {
+  flex-shrink: 0;
+  font: 600 11.5px/1 var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lai-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lai-callout {
+  padding: 14px 16px;
+  border-left: 2px solid var(--accent);
+  background: var(--soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font: 400 14.5px/1.5 var(--sans);
+  color: var(--ink);
+}
+.lai-callout strong {
+  font-weight: 600;
+}
+.lai-callout a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.lai-callout a:hover {
+  border-bottom-color: var(--accent);
+}
+
+.lai-res-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* 3-step guide */
+.lai-steps-wrap {
+  margin-top: clamp(44px, 6vw, 68px);
+  padding-top: 32px;
+  border-top: 1px solid var(--rule-strong);
+}
+.lai-steps-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.lai-steps-head h2 {
+  font-size: clamp(32px, 4vw, 46px);
+}
+.lai-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+.lai-steps li {
+  padding: 0 24px;
+  border-left: 1px solid var(--rule);
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.lai-steps li:first-child { padding-left: 0; border-left: 0; }
+.lai-steps li:last-child { padding-right: 0; }
+.lai-step-num {
+  font: italic 400 28px/1 var(--display);
+  color: var(--accent);
+}
+.lai-steps h3 {
+  margin: 0;
+  font: 500 20px/1.25 var(--serif);
+}
+.lai-steps p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.lai-steps a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.lai-steps a:hover { border-bottom-color: var(--accent); }
+
+/* Quick cheat sheet table */
+.lai-table-wrap {
+  margin-top: clamp(44px, 6vw, 68px);
+  padding-top: 32px;
+  border-top: 1px solid var(--rule-strong);
+}
+.lai-table-wrap h2 {
+  font-size: clamp(32px, 4vw, 46px);
+  margin-bottom: 18px;
+}
+.lai-table-scroll {
+  overflow-x: auto;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
+.lai-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 14.5px/1.45 var(--sans);
+}
+.lai-table th {
+  text-align: left;
+  font: 600 11.5px/1.3 var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+.lai-table td {
+  padding: 13px 14px 13px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+  color: var(--ink-2);
+}
+.lai-table tr:last-child td { border-bottom: 0; }
+.lai-table td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lai-table td:nth-child(2) {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Extensa spotlight band */
+.lai-extensa {
+  margin-top: clamp(48px, 6vw, 76px);
+  background: var(--band);
+  color: var(--band-ink);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.lai-extensa-inner {
+  padding-top: clamp(36px, 5vw, 56px);
+  padding-bottom: clamp(36px, 5vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) auto;
+  gap: 24px 48px;
+  align-items: center;
+}
+.lai-extensa .kicker { color: #c3a6ee; }
+.lai-extensa h2 {
+  font-size: clamp(34px, 4.8vw, 54px);
+  margin: 8px 0 10px;
+}
+.lai-extensa p {
+  margin: 0;
+  color: var(--band-muted);
+  font-size: 16.5px;
+  line-height: 1.55;
+  max-width: 40em;
+}
+.lai-extensa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+[hidden] { display: none !important; }
+
+@media (max-width: 900px) {
+  .lai-grid { grid-template-columns: 1fr; }
+  .lai-steps { grid-template-columns: 1fr; gap: 24px; }
+  .lai-steps li { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .lai-steps li:first-child { padding-top: 0; border-top: 0; }
+  .lai-extensa-inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .lai-facts { grid-template-columns: 1fr; }
+  .lai-pill { padding: 9px 12px; font-size: 13px; }
+  .lai-steps-head { flex-direction: column; gap: 6px; }
+  .lai-table thead { display: none; }
+  .lai-table, .lai-table tbody, .lai-table tr, .lai-table td { display: block; width: 100%; }
+  .lai-table tr { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .lai-table tr:last-child { border-bottom: 0; }
+  .lai-table td { padding: 2px 0; border-bottom: 0; white-space: normal !important; }
+  .lai-table td:first-child { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+  .lai-table td:nth-child(2) { font-size: 16px; color: var(--ink); font-weight: 600; }
+  .lai-table td:nth-child(3) { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+}
+</style>
+
+<main>
+  <section class="wrap lai-page">
+    <header class="lai-head">
+      <p class="kicker">Local AI · Hardware Guide</p>
+      <h1 class="display">What runs best on your machine?</h1>
+      <p class="lai-lede">Pick your GPU or Mac memory to get the fastest open-weight model that fits cleanly without swapping — completely offline, zero subscription.</p>
+    </header>
+
+    <div class="lai-grid">
+      <div class="lai-controls" aria-label="Hardware selector">
+        <div class="lai-group">
+          <div class="lai-group-label">
+            <p class="label">1. Machine</p>
+          </div>
+          <div class="lai-pills" role="group" aria-label="Machine type" id="grp-platform">
+            <button type="button" class="lai-pill is-wide" data-platform="nvidia" aria-pressed="true">NVIDIA GPU</button>
+            <button type="button" class="lai-pill is-wide" data-platform="mac" aria-pressed="false">Apple Silicon Mac</button>
+            <button type="button" class="lai-pill is-wide" data-platform="cpu" aria-pressed="false">AMD / Intel / CPU</button>
+          </div>
+        </div>
+
+        <!-- NVIDIA controls -->
+        <div class="lai-group" id="box-nv-vram">
+          <div class="lai-group-label">
+            <p class="label">2. GPU VRAM</p>
+            <span class="lai-hint">Dedicated video memory</span>
+          </div>
+          <div class="lai-pills" role="group" aria-label="GPU VRAM" id="grp-vram">
+            <button type="button" class="lai-pill" data-vram="4" aria-pressed="false">4 GB</button>
+            <button type="button" class="lai-pill" data-vram="6" aria-pressed="false">6 GB</button>
+            <button type="button" class="lai-pill" data-vram="8" aria-pressed="true">8 GB</button>
+            <button type="button" class="lai-pill" data-vram="12" aria-pressed="false">12 GB</button>
+            <button type="button" class="lai-pill" data-vram="16" aria-pressed="false">16 GB</button>
+            <button type="button" class="lai-pill" data-vram="24" aria-pressed="false">24–32 GB</button>
+            <button type="button" class="lai-pill" data-vram="96" aria-pressed="false">48–96 GB</button>
+          </div>
+        </div>
+
+        <div class="lai-group" id="box-nv-ram">
+          <div class="lai-group-label">
+            <p class="label">3. System RAM</p>
+            <span class="lai-hint">Matters for MoE offloading</span>
+          </div>
+          <div class="lai-pills" role="group" aria-label="System RAM" id="grp-nvram">
+            <button type="button" class="lai-pill" data-ram="16" aria-pressed="false">16 GB</button>
+            <button type="button" class="lai-pill" data-ram="32" aria-pressed="true">32 GB</button>
+            <button type="button" class="lai-pill" data-ram="64" aria-pressed="false">64 GB+</button>
+          </div>
+        </div>
+
+        <div class="lai-group" id="box-nv-gen">
+          <div class="lai-group-label">
+            <p class="label">4. GPU Generation</p>
+          </div>
+          <div class="lai-pills" role="group" aria-label="GPU Generation" id="grp-gen">
+            <button type="button" class="lai-pill" data-gen="rtx50" aria-pressed="true">RTX 50-series <span class="lai-sub">Blackwell</span></button>
+            <button type="button" class="lai-pill" data-gen="rtx3040" aria-pressed="false">RTX 30 / 40</button>
+            <button type="button" class="lai-pill" data-gen="older" aria-pressed="false">RTX 20 / GTX</button>
+          </div>
+        </div>
+
+        <!-- Mac controls -->
+        <div class="lai-group" id="box-mac-ram" hidden>
+          <div class="lai-group-label">
+            <p class="label">2. Unified Memory</p>
+            <span class="lai-hint">M1 / M2 / M3 / M4</span>
+          </div>
+          <div class="lai-pills" role="group" aria-label="Mac unified memory" id="grp-macram">
+            <button type="button" class="lai-pill" data-mac="8" aria-pressed="false">8 GB</button>
+            <button type="button" class="lai-pill" data-mac="16" aria-pressed="true">16 GB</button>
+            <button type="button" class="lai-pill" data-mac="24" aria-pressed="false">24 GB</button>
+            <button type="button" class="lai-pill" data-mac="32" aria-pressed="false">32–36 GB</button>
+            <button type="button" class="lai-pill" data-mac="48" aria-pressed="false">48 GB</button>
+            <button type="button" class="lai-pill" data-mac="64" aria-pressed="false">64 GB</button>
+            <button type="button" class="lai-pill" data-mac="128" aria-pressed="false">96–128 GB+</button>
+          </div>
+        </div>
+
+        <!-- CPU / AMD / Intel controls -->
+        <div class="lai-group" id="box-cpu-ram" hidden>
+          <div class="lai-group-label">
+            <p class="label">2. System RAM</p>
+            <span class="lai-hint">Windows / Linux</span>
+          </div>
+          <div class="lai-pills" role="group" aria-label="CPU system RAM" id="grp-cpuram">
+            <button type="button" class="lai-pill" data-cpu="8" aria-pressed="false">8 GB</button>
+            <button type="button" class="lai-pill" data-cpu="16" aria-pressed="true">16 GB</button>
+            <button type="button" class="lai-pill" data-cpu="32" aria-pressed="false">32 GB</button>
+            <button type="button" class="lai-pill" data-cpu="64" aria-pressed="false">64 GB+</button>
+          </div>
+        </div>
+
+        <!-- Goal -->
+        <div class="lai-group">
+          <div class="lai-group-label">
+            <p class="label" id="goal-step">5. Priority</p>
+          </div>
+          <div class="lai-pills" role="group" aria-label="Priority" id="grp-goal">
+            <button type="button" class="lai-pill" data-goal="balanced" aria-pressed="true">Best all-round</button>
+            <button type="button" class="lai-pill" data-goal="fast" aria-pressed="false">Fastest / lightest</button>
+            <button type="button" class="lai-pill" data-goal="concurrent" aria-pressed="false">Multiple sessions</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendation output -->
+      <article class="lai-result" aria-live="polite" id="result-card">
+        <div class="lai-res-top">
+          <div class="lai-badge-row">
+            <span class="lai-tag" id="out-tag">Recommended</span>
+            <span class="lai-spec-echo" id="out-spec">NVIDIA · 8 GB VRAM · 32 GB RAM · RTX 50-series</span>
+          </div>
+          <h2 class="lai-model" id="out-model">Qwen4-35B-A3B</h2>
+          <p class="lai-quant" id="out-quant">NVFP4 / 4-bit MoE · 3B active per token</p>
+          <p class="lai-why" id="out-why"></p>
+        </div>
+
+        <dl class="lai-facts">
+          <div class="lai-fact">
+            <dt>Best App / Engine</dt>
+            <dd id="out-engine"></dd>
+          </div>
+          <div class="lai-fact">
+            <dt>Format to Download</dt>
+            <dd id="out-format"></dd>
+          </div>
+          <div class="lai-fact">
+            <dt>Runner-Up / Lighter Pick</dt>
+            <dd id="out-alt"></dd>
+          </div>
+          <div class="lai-fact">
+            <dt>Expected Feel</dt>
+            <dd id="out-speed"></dd>
+          </div>
+        </dl>
+
+        <div class="lai-cmd-box" id="out-cmd-wrap">
+          <div class="lai-cmd-head">
+            <p class="label" id="out-cmd-label">Quickest CLI start (Ollama)</p>
+          </div>
+          <div class="lai-cmd-row">
+            <code id="out-cmd">ollama run qwen3.5:9b</code>
+            <button type="button" class="lai-copy" id="btn-copy">Copy</button>
+          </div>
+        </div>
+
+        <div class="lai-callout" id="out-callout" hidden></div>
+
+        <div class="lai-res-actions">
+          <a class="btn" href="https://lmstudio.ai" target="_blank" rel="noopener">Get LM Studio ↗</a>
+          <a class="btn ghost" href="https://ollama.com" target="_blank" rel="noopener">Get Ollama ↗</a>
+          <a class="btn ghost" id="btn-extensa" href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener" hidden>Extensa on GitHub ↗</a>
+        </div>
+      </article>
+    </div>
+
+    <!-- 3-step setup -->
+    <section class="lai-steps-wrap" aria-labelledby="steps-h">
+      <div class="lai-steps-head">
+        <h2 class="display" id="steps-h">Run offline in two minutes</h2>
+        <p class="meta">Mac · Windows · Linux</p>
+      </div>
+      <ol class="lai-steps">
+        <li>
+          <span class="lai-step-num">01</span>
+          <h3>Install a local runner</h3>
+          <p>Download <a href="https://lmstudio.ai" target="_blank" rel="noopener">LM Studio</a> if you want a clean desktop chat app, or <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> if you prefer one terminal command.</p>
+        </li>
+        <li>
+          <span class="lai-step-num">02</span>
+          <h3>Grab the right format</h3>
+          <p>On Apple Silicon Macs, pick <strong>MLX (4-bit)</strong> in LM Studio. On Windows or Linux GPUs, pick <strong>GGUF Q4_K_M</strong> (4-bit) and turn on Flash Attention.</p>
+        </li>
+        <li>
+          <span class="lai-step-num">03</span>
+          <h3>Chat completely offline</h3>
+          <p>Once the weights download, you can turn off Wi-Fi. Your prompts, PDFs, and code stay on your own hardware for $0/month.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Quick reference table -->
+    <section class="lai-table-wrap" aria-labelledby="table-h">
+      <h2 class="display" id="table-h">Quick cheat sheet</h2>
+      <div class="lai-table-scroll">
+        <table class="lai-table">
+          <thead>
+            <tr>
+              <th>Hardware</th>
+              <th>Best Pick</th>
+              <th>Runner</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mac 8 GB</td>
+              <td>Qwen3.5 4B or Gemma 4 E2B</td>
+              <td>LM Studio (MLX 4-bit)</td>
+              <td>macOS uses ~3 GB; stay under 4 GB to avoid swap.</td>
+            </tr>
+            <tr>
+              <td>Mac 16 GB</td>
+              <td>Qwen3.5 9B or Gemma 4 E4B</td>
+              <td>LM Studio (MLX 4-bit)</td>
+              <td>Fits comfortably in ~11–12 GB usable unified memory.</td>
+            </tr>
+            <tr>
+              <td>Mac 32–64 GB</td>
+              <td>Qwen4-35B-A3B (4-bit MLX)</td>
+              <td>LM Studio (MLX 4-bit)</td>
+              <td>Only 3B active params per token — flies in unified memory.</td>
+            </tr>
+            <tr>
+              <td>NVIDIA 8–12 GB + 16 GB RAM</td>
+              <td>Qwen3.5 9B (4-bit)</td>
+              <td>LM Studio / Ollama</td>
+              <td>Stays 100% inside fast VRAM; avoids slow RAM spill.</td>
+            </tr>
+            <tr>
+              <td>NVIDIA 8–16 GB + 32 GB RAM</td>
+              <td>Qwen4-35B-A3B (4-bit / NVFP4)</td>
+              <td>Extensa (RTX 50) or LM Studio</td>
+              <td>Splits hot experts in VRAM + cold experts in RAM.</td>
+            </tr>
+            <tr>
+              <td>NVIDIA 24 GB+</td>
+              <td>Qwen4-35B-A3B or Gemma 4 31B</td>
+              <td>Extensa / llama.cpp / vLLM</td>
+              <td>Fits completely in VRAM with zero CPU offload.</td>
+            </tr>
+            <tr>
+              <td>Workstation 96 GB</td>
+              <td>Qwen3.5 122B / Gemma 4 31B FP8</td>
+              <td>vLLM or SGLang</td>
+              <td>Leave 30–50 GB VRAM free for concurrent KV caches.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- Extensa band -->
+  <section class="lai-extensa" aria-labelledby="extensa-h">
+    <div class="wrap lai-extensa-inner">
+      <div>
+        <p class="kicker">From the video · Open Source (Apache-2.0)</p>
+        <h2 class="display" id="extensa-h">Extensa: 125+ tok/s on an 8 GB laptop</h2>
+        <p>A zero-Python C++20 and CUDA inference engine built from scratch to run 36 GB MoE models across VRAM, system RAM, CPU, and NVMe SSD. Built for RTX 50-series GPUs on Linux (or Windows via WSL2), with experimental RTX 30/40 support.</p>
+      </div>
+      <div class="lai-extensa-actions">
+        <a class="btn light" href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">View on GitHub ↗</a>
+        <a class="btn light" href="/insta/">Follow @objetlila →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var state = {
+    platform: "nvidia",
+    vram: 8,
+    ram: 32,
+    gen: "rtx50",
+    mac: 16,
+    cpu: 16,
+    goal: "balanced"
+  };
+
+  function byId(id) { return document.getElementById(id); }
+
+  function recommend(s) {
+    // 1. Apple Silicon Mac
+    if (s.platform === "mac") {
+      var m = s.mac;
+      var spec = "Apple Silicon Mac · " + (m === 32 ? "32–36 GB" : m === 128 ? "96–128 GB+" : m + " GB") + " Unified Memory";
+
+      if (m <= 8) {
+        if (s.goal === "fast") {
+          return {
+            tag: "Fastest on 8 GB Mac", spec: spec,
+            model: "Gemma 4 E2B",
+            quant: "4-bit MLX · ~2.5 GB memory footprint",
+            why: "On an 8 GB Mac, macOS takes ~3 GB, leaving ~5 GB before swap slows everything down. Gemma 4 E2B stays tiny and snappy even with browser tabs open.",
+            engine: "LM Studio (MLX backend) or Ollama",
+            format: "MLX 4-bit (recommended on Apple Silicon)",
+            alt: "Qwen3.5 4B (4-bit MLX) for stronger reasoning & code",
+            speed: "Very fast (~35–55 tok/s)",
+            cmdLabel: "Quickest CLI start (Ollama)",
+            cmd: "ollama run gemma4:e2b",
+            callout: "",
+            extensa: false
+          };
+        }
+        return {
+          tag: "Sweet spot · 8 GB Mac", spec: spec,
+          model: "Qwen3.5 4B",
+          quant: "4-bit MLX · ~3–3.5 GB memory footprint",
+          why: "macOS reserves ~2.5–3 GB, leaving ~5 GB usable before swap tanks speed. Qwen3.5 4B fits cleanly with room for context — skip 9B at 4-bit on 8 GB RAM.",
+          engine: "LM Studio (MLX backend) or Ollama",
+          format: "MLX 4-bit (10–30% faster than GGUF on Mac)",
+          alt: "Gemma 4 E2B (4-bit MLX) if you keep lots of apps open",
+          speed: "Smooth & snappy (~25–40 tok/s)",
+          cmdLabel: "Quickest CLI start (Ollama)",
+          cmd: "ollama run qwen3.5:4b",
+          callout: s.goal === "concurrent" ? "<strong>Concurrent tip:</strong> With 8 GB unified memory, stick to one active chat at a time to keep macOS out of swap." : "",
+          extensa: false
+        };
+      }
+
+      if (m === 16) {
+        if (s.goal === "fast") {
+          return {
+            tag: "Fastest · 16 GB Mac", spec: spec,
+            model: "Gemma 4 E4B",
+            quant: "4-bit MLX · ~4.5 GB memory footprint",
+            why: "Leaves plenty of breathing room for browsers, IDEs, and long context windows while staying super responsive on M1–M4.",
+            engine: "LM Studio (MLX backend) or Ollama",
+            format: "MLX 4-bit",
+            alt: "Qwen3.5 9B (4-bit MLX) for deeper coding & reasoning",
+            speed: "Fast (~30–50 tok/s)",
+            cmdLabel: "Quickest CLI start (Ollama)",
+            cmd: "ollama run gemma4:e4b",
+            callout: "",
+            extensa: false
+          };
+        }
+        return {
+          tag: "Sweet spot · 16 GB Mac", spec: spec,
+          model: "Qwen3.5 9B",
+          quant: "4-bit MLX · ~6 GB memory footprint",
+          why: "16 GB Macs have ~11–12 GB of usable Metal memory. Qwen3.5 9B hits the best quality-to-speed ratio while leaving generous headroom for long context and normal apps.",
+          engine: "LM Studio (MLX backend) or Ollama",
+          format: "MLX 4-bit",
+          alt: "Gemma 4 E4B (4-bit MLX) for faster everyday chat",
+          speed: "Fast & comfortable (~20–35 tok/s)",
+          cmdLabel: "Quickest CLI start (Ollama)",
+          cmd: "ollama run qwen3.5:9b",
+          callout: s.goal === "concurrent" ? "<strong>Concurrent tip:</strong> Keep context lengths modest (8K–16K) or drop to Qwen3.5 4B if running parallel local agents." : "",
+          extensa: false
+        };
+      }
+
+      if (m === 24) {
+        if (s.goal === "fast") {
+          return {
+            tag: "Fastest · 24 GB Mac", spec: spec,
+            model: "Qwen3.5 9B",
+            quant: "4-bit or 8-bit MLX · ~6–10 GB",
+            why: "Effortless speed with huge context headroom while keeping browsers, Docker, and your editor open.",
+            engine: "LM Studio (MLX backend) or Ollama",
+            format: "MLX 4-bit (or 8-bit for near-lossless quality)",
+            alt: "Qwen3.5 27B (4-bit MLX) when you want maximum reasoning",
+            speed: "Very fast (~25–45 tok/s)",
+            cmdLabel: "Quickest CLI start (Ollama)",
+            cmd: "ollama run qwen3.5:9b",
+            callout: "",
+            extensa: false
+          };
+        }
+        return {
+          tag: "Best fit · 24 GB Mac", spec: spec,
+          model: "Qwen3.5 27B",
+          quant: "4-bit MLX · ~16 GB memory footprint",
+          why: "24 GB unified memory gives ~17–18 GB usable — right in the sweet spot for a strong 27B dense model at 4-bit. Close heavy Chrome tabs for long-context sessions.",
+          engine: "LM Studio (MLX backend) or Ollama",
+          format: "MLX 4-bit",
+          alt: "Qwen3.5 9B (8-bit MLX) for faster multitasking",
+          speed: "Solid interactive speed (~12–22 tok/s)",
+          cmdLabel: "Quickest CLI start (Ollama)",
+          cmd: "ollama run qwen3.5:27b",
+          callout: s.goal === "concurrent" ? "<strong>Concurrent tip:</strong> Use <strong>Qwen3.5 9B (4-bit)</strong> if you want multiple parallel sessions with generous KV cache." : "",
+          extensa: false
+        };
+      }
+
+      if (m === 32 || m === 48) {
+        return {
+          tag: "Sweet spot · " + (m === 32 ? "32–36 GB" : "48 GB") + " Mac", spec: spec,
+          model: "Qwen4-35B-A3B",
+          quant: "4-bit MLX MoE · ~21 GB · 3B active per token",
+          why: "Because it’s a Mixture-of-Experts model activating only 3B parameters per token, it feels dramatically faster than dense 27B–31B models while fitting completely in unified memory.",
+          engine: "LM Studio (MLX backend) or Ollama",
+          format: m === 48 ? "MLX 4-bit (or 6-bit on 48 GB)" : "MLX 4-bit",
+          alt: "Gemma 4 31B or Qwen3.5 27B (4-bit MLX) for dense reasoning",
+          speed: "Very fast (~45–80+ tok/s on Pro/Max)",
+          cmdLabel: "Quickest CLI start (mlx-lm)",
+          cmd: "pip install mlx-lm && mlx_lm.chat --model mlx-community/Qwen4-35B-A3B-4bit",
+          callout: s.goal === "concurrent" ? "<strong>Concurrent tip:</strong> On " + (m === 32 ? "32 GB" : "48 GB") + " Apple Silicon, <code>mlx-lm</code> server or LM Studio with quantized KV cache handles 2–4 parallel chats smoothly." : "",
+          extensa: false
+        };
+      }
+
+      if (m === 64) {
+        return {
+          tag: "Powerhouse · 64 GB Mac", spec: spec,
+          model: "Qwen4-35B-A3B",
+          quant: "4-bit or 8-bit MLX · fits 100% in memory",
+          why: "64 GB on M1/M2/M3/M4 Max is a monster for local AI — Qwen4-35B-A3B fits completely in memory with massive context headroom and flies on 400+ GB/s unified bandwidth.",
+          engine: "LM Studio (MLX backend) or mlx-lm",
+          format: "MLX 4-bit (fastest) or 8-bit (near-lossless)",
+          alt: "Gemma 4 31B (8-bit MLX) or 70B (4-bit MLX)",
+          speed: "Blazing fast (~60–95+ tok/s on Max)",
+          cmdLabel: "Quickest CLI start (mlx-lm)",
+          cmd: "mlx_lm.chat --model mlx-community/Qwen4-35B-A3B-4bit",
+          callout: s.goal === "concurrent" ? "<strong>Concurrent tip:</strong> Running Qwen4-35B-A3B at 4-bit (~21 GB) leaves <strong>30+ GB free</strong> for long parallel context sessions." : "",
+          extensa: false
+        };
+      }
+
+      return {
+        tag: "Workstation · 96–128 GB+ Mac", spec: spec,
+        model: "Qwen3.5 122B-A10B",
+        quant: "4-bit MLX MoE · ~65–70 GB · 10B active",
+        why: "With 96–128 GB+ unified memory you can host frontier-class 100B+ Mixture-of-Experts models entirely in RAM with zero offloading and generous long-context headroom.",
+        engine: "LM Studio (MLX backend) or mlx-lm server",
+        format: "MLX 4-bit",
+        alt: "Qwen4-35B-A3B (8-bit MLX) for maximum speed or concurrent sessions",
+        speed: "Fast (~35–60 tok/s on Max/Ultra)",
+        cmdLabel: "Quickest CLI start (mlx-lm)",
+        cmd: "mlx_lm.server --model mlx-community/Qwen3.5-122B-A10B-4bit",
+        callout: s.goal === "concurrent" ? "<strong>Concurrent tip:</strong> For many parallel sessions, drop to <strong>Qwen4-35B-A3B (4-bit)</strong> or <strong>Gemma 4 31B (FP8/8-bit)</strong> so 60+ GB stays free for KV cache." : "",
+        extensa: false
+      };
+    }
+
+    // 2. AMD / Intel / CPU-only
+    if (s.platform === "cpu") {
+      var cr = s.cpu;
+      var cspec = "AMD / Intel / CPU · " + cr + " GB RAM";
+
+      if (cr <= 8) {
+        return {
+          tag: "Light & usable · 8 GB RAM", spec: cspec,
+          model: "Gemma 4 E2B",
+          quant: "4-bit GGUF (Q4_K_M) · ~2.5 GB",
+          why: "Without a dedicated GPU on 8 GB RAM, staying small is everything. Gemma 4 E2B stays responsive and avoids heavy disk swapping.",
+          engine: "LM Studio (enable Vulkan if you have Radeon/Arc iGPU) or Ollama",
+          format: "GGUF Q4_K_M",
+          alt: "Qwen3.5 4B (Q4_K_M) if you close heavy apps",
+          speed: "Usable reading speed (~10–22 tok/s)",
+          cmdLabel: "Quickest CLI start (Ollama)",
+          cmd: "ollama run gemma4:e2b",
+          callout: "",
+          extensa: false
+        };
+      }
+      if (cr === 16) {
+        return {
+          tag: "Sweet spot · 16 GB RAM", spec: cspec,
+          model: s.goal === "fast" ? "Gemma 4 E2B" : "Qwen3.5 4B",
+          quant: "4-bit GGUF (Q4_K_M) · ~2.5–3.5 GB",
+          why: "On CPU or integrated graphics, 4B models hit the best balance between real intelligence and readable typing speed without hogging your 16 GB RAM.",
+          engine: "LM Studio (enable Vulkan iGPU offload if available) or Ollama",
+          format: "GGUF Q4_K_M",
+          alt: "Gemma 4 E4B (Q4_K_M) for stronger chat",
+          speed: "Readable (~12–25 tok/s on modern DDR5)",
+          cmdLabel: "Quickest CLI start (Ollama)",
+          cmd: s.goal === "fast" ? "ollama run gemma4:e2b" : "ollama run qwen3.5:4b",
+          callout: "",
+          extensa: false
+        };
+      }
+      return {
+        tag: "Best MoE on CPU · " + cr + " GB RAM", spec: cspec,
+        model: s.goal === "fast" ? "Qwen3.5 4B" : "Qwen4-35B-A3B",
+        quant: s.goal === "fast" ? "4-bit GGUF · ~3 GB" : "4-bit MoE GGUF · only 3B active per token",
+        why: s.goal === "fast"
+          ? "Gives instant response times on CPU/iGPU with almost zero memory pressure."
+          : "Mixture-of-Experts models are a superpower on 32–64 GB CPU machines: you get 35B-class knowledge while your CPU only computes 3B parameters per token.",
+        engine: "LM Studio (enable Vulkan for Radeon/Arc iGPU) or llama.cpp",
+        format: "GGUF Q4_K_M (or IQ4_XS)",
+        alt: "Qwen3.5 9B (Q4_K_M) for smaller download",
+        speed: s.goal === "fast" ? "Fast (~20–35 tok/s)" : "Interactive (~12–25 tok/s on DDR5)",
+        cmdLabel: "Quickest CLI start (Ollama)",
+        cmd: s.goal === "fast" ? "ollama run qwen3.5:4b" : "ollama run qwen3.5:9b",
+        callout: "<strong>AMD Radeon / Ryzen AI tip:</strong> Turn on <strong>Vulkan</strong> or <strong>ROCm</strong> GPU offload in LM Studio settings for a big speedup.",
+        extensa: false
+      };
+    }
+
+    // 3. NVIDIA GPU
+    var v = s.vram;
+    var r = s.ram;
+    var g = s.gen;
+    var genLabel = g === "rtx50" ? "RTX 50-series" : g === "rtx3040" ? "RTX 30/40" : "RTX 20 / GTX";
+    var nspec = "NVIDIA · " + (v === 24 ? "24–32 GB" : v === 96 ? "48–96 GB" : v + " GB") + " VRAM · " + r + " GB RAM · " + genLabel;
+
+    if (v <= 4) {
+      return {
+        tag: "Fits 4 GB VRAM", spec: nspec,
+        model: "Qwen3.5 4B",
+        quant: "4-bit GGUF (Q4_K_M) · ~3 GB",
+        why: "Stays inside your 4 GB VRAM so you get full GPU speed instead of crawling across PCIe. Gemma 4 E2B is an even lighter option if you want longer context.",
+        engine: "LM Studio or Ollama",
+        format: "GGUF Q4_K_M",
+        alt: "Gemma 4 E2B (4-bit) for maximum speed",
+        speed: "Fast (~40–70 tok/s)",
+        cmdLabel: "Quickest CLI start (Ollama)",
+        cmd: "ollama run qwen3.5:4b",
+        callout: "",
+        extensa: false
+      };
+    }
+
+    if (v === 6) {
+      return {
+        tag: "Fits 6 GB VRAM", spec: nspec,
+        model: (r >= 32 && s.goal !== "fast") ? "Qwen3.5 9B" : "Qwen3.5 4B",
+        quant: (r >= 32 && s.goal !== "fast") ? "4-bit GGUF (light RAM offload)" : "4-bit GGUF (100% in VRAM)",
+        why: (r >= 32 && s.goal !== "fast")
+          ? "With 6 GB VRAM + " + r + " GB RAM, Qwen3.5 9B runs cleanly with just a few layers offloaded to RAM. Drop to Qwen3.5 4B whenever you want pure 100% VRAM speed."
+          : "Fits 100% inside 6 GB VRAM with room for long context — super responsive without spilling into system RAM.",
+        engine: "LM Studio or Ollama",
+        format: "GGUF Q4_K_M",
+        alt: (r >= 32 && s.goal !== "fast") ? "Qwen3.5 4B (4-bit) for 100% VRAM speed" : "Gemma 4 E4B (4-bit)",
+        speed: (r >= 32 && s.goal !== "fast") ? "Good (~18–35 tok/s)" : "Very fast (~50–90 tok/s)",
+        cmdLabel: "Quickest CLI start (Ollama)",
+        cmd: (r >= 32 && s.goal !== "fast") ? "ollama run qwen3.5:9b" : "ollama run qwen3.5:4b",
+        callout: "",
+        extensa: false
+      };
+    }
+
+    if (v === 8) {
+      if (r >= 32 && g === "rtx50" && s.goal !== "fast") {
+        return {
+          tag: "Exact Video Setup · 125+ tok/s", spec: nspec,
+          model: "Qwen4-35B-A3B",
+          quant: "NVFP4 + DFlash2 (Extensa) · or 4-bit GGUF in LM Studio",
+          why: "This is literally the setup from the video. With 8 GB Blackwell VRAM + " + r + " GB RAM, Extensa keeps hot experts in VRAM and streams cold ones from RAM/SSD at 112–128+ tok/s.",
+          engine: "Extensa (Linux or Windows WSL2) · LM Studio for GUI",
+          format: "Raw Hugging Face NVFP4 (Extensa) or Q4_K_M (LM Studio)",
+          alt: "Qwen3.5 9B (4-bit) in LM Studio — fits 100% in 8 GB VRAM",
+          speed: "112–128+ tok/s (Extensa) · ~12–45 tok/s (llama.cpp)",
+          cmdLabel: "Quickest CLI alt (Ollama)",
+          cmd: "ollama run qwen3.5:9b",
+          callout: "<strong>Want the exact 125+ tok/s engine?</strong> <a href=\"https://github.com/dialectmaterial/extensa\" target=\"_blank\" rel=\"noopener\">Extensa on GitHub ↗</a> runs natively on Linux RTX 50-series and works on Windows via WSL2 (<code>--buffered-ple</code>).",
+          extensa: true
+        };
+      }
+      if (r >= 32 && g === "rtx3040" && s.goal !== "fast") {
+        return {
+          tag: "8 GB VRAM + " + r + " GB RAM", spec: nspec,
+          model: "Qwen3.5 9B",
+          quant: "4-bit GGUF (100% in VRAM) · or Qwen4-35B-A3B (MoE offload)",
+          why: "Qwen3.5 9B stays 100% inside your 8 GB VRAM for effortless speed. Because you have " + r + " GB RAM, you can also run Qwen4-35B-A3B with MoE CPU/RAM offload when you want a much bigger brain.",
+          engine: "LM Studio / Ollama · Extensa (experimental RTX 30/40)",
+          format: "GGUF Q4_K_M",
+          alt: "Qwen4-35B-A3B (4-bit) via MoE offload or Extensa",
+          speed: "Very fast on 9B (~50–85 tok/s)",
+          cmdLabel: "Quickest CLI start (Ollama)",
+          cmd: "ollama run qwen3.5:9b",
+          callout: "<strong>Linux / WSL2 tinkerer?</strong> <a href=\"https://github.com/dialectmaterial/extensa\" target=\"_blank\" rel=\"noopener\">Extensa</a> has experimental RTX 30/40 support (auto-detected by <code>configure.py</code>) for running 36 GB Qwen4-35B-A3B on 8 GB VRAM.",
+          extensa: true
+        };
+      }
+      return {
+        tag: "100% in 8 GB VRAM", spec: nspec,
+        model: s.goal === "fast" ? "Gemma 4 E4B" : "Qwen3.5 9B",
+        quant: "4-bit GGUF (Q4_K_M) · ~5–6 GB",
+        why: r <= 16
+          ? "With 16 GB system RAM, offloading a 35B model into RAM tanks speed — staying 100% inside your fast 8 GB GDDR6 VRAM gives you dramatically better responsiveness."
+          : "Stays 100% inside your 8 GB VRAM with zero PCIe bottleneck, giving instant everyday response times.",
+        engine: "LM Studio or Ollama",
+        format: "GGUF Q4_K_M",
+        alt: s.goal === "fast" ? "Qwen3.5 9B (4-bit) for harder coding" : "Gemma 4 E4B (4-bit) for lighter footprint",
+        speed: "Very fast (~45–80 tok/s)",
+        cmdLabel: "Quickest CLI start (Ollama)",
+        cmd: s.goal === "fast" ? "ollama run gemma4:e4b" : "ollama run qwen3.5:9b",
+        callout: g === "older" ? "<strong>RTX 20 / GTX tip:</strong> Don’t spill a 14B model into DDR4 — staying inside 8 GB VRAM with a 9B 4-bit model feels 3–5× faster." : "",
+        extensa: false
+      };
+    }
+
+    if (v === 12) {
+      if (r >= 32 && g === "rtx50" && s.goal !== "fast") {
+        return {
+          tag: "12 GB Blackwell · Super Fast", spec: nspec,
+          model: "Qwen4-35B-A3B",
+          quant: "NVFP4 + DFlash2 (Extensa) · or 4-bit GGUF",
+          why: "12 GB Blackwell VRAM holds even more hot MoE experts than an 8 GB laptop — Extensa auto-scales to use all 12 GB for faster-than-video speeds.",
+          engine: "Extensa (Linux / WSL2) or LM Studio",
+          format: "Raw NVFP4 (Extensa) or GGUF Q4_K_M (LM Studio)",
+          alt: "Qwen3.5 9B (8-bit) — fits 100% in 12 GB VRAM",
+          speed: "130+ tok/s (Extensa) · ~60+ tok/s on 9B in VRAM",
+          cmdLabel: "Quickest GUI/CLI alt (Ollama)",
+          cmd: "ollama run qwen3.5:9b",
+          callout: "<strong>Native Blackwell support:</strong> <a href=\"https://github.com/dialectmaterial/extensa\" target=\"_blank\" rel=\"noopener\">Extensa</a> auto-scales its VRAM expert cache to 12 GB cards out of the box.",
+          extensa: true
+        };
+      }
+      return {
+        tag: "12 GB VRAM Sweet Spot", spec: nspec,
+        model: "Qwen3.5 9B",
+        quant: "4-bit or 6-bit GGUF · 100% in VRAM",
+        why: r <= 16
+          ? "12 GB VRAM fits Qwen3.5 9B with tons of context headroom at full GPU speed. With 16 GB system RAM, staying inside VRAM beats offloading a 35B model."
+          : "Fits completely inside 12 GB VRAM with huge context space. With " + r + " GB RAM you can also offload Qwen4-35B-A3B when you want bigger reasoning.",
+        engine: "LM Studio or Ollama",
+        format: "GGUF Q4_K_M (or Q6_K for near-lossless)",
+        alt: r >= 32 ? "Qwen4-35B-A3B (4-bit MoE offload)" : "Qwen3 14B (Q4_K_M, tighter context)",
+        speed: "Very fast (~55–90 tok/s)",
+        cmdLabel: "Quickest CLI start (Ollama)",
+        cmd: "ollama run qwen3.5:9b",
+        callout: (r >= 32 && g === "rtx3040") ? "<strong>Linux / WSL2 option:</strong> <a href=\"https://github.com/dialectmaterial/extensa\" target=\"_blank\" rel=\"noopener\">Extensa</a> also has experimental RTX 30/40 support for Qwen4-35B-A3B." : "",
+        extensa: (r >= 32 && g === "rtx3040")
+      };
+    }
+
+    if (v === 16) {
+      if (r >= 32 && s.goal !== "fast") {
+        return {
+          tag: g === "rtx50" ? "16 GB Blackwell Beast" : "16 GB VRAM + " + r + " GB RAM", spec: nspec,
+          model: "Qwen4-35B-A3B",
+          quant: "NVFP4 / 4-bit MoE · 3B active per token",
+          why: g === "rtx50"
+            ? "16 GB Blackwell VRAM (like a 5060 Ti 16 GB / 5070 Ti / 5080) holds the vast majority of active experts in VRAM — Extensa flies even faster than an 8 GB laptop."
+            : "16 GB VRAM + " + r + " GB RAM handles Qwen4-35B-A3B smoothly, and MoE feels noticeably snappier than dense 27B models because it only activates 3B params per token.",
+          engine: g === "rtx50" ? "Extensa (Linux / WSL2) or LM Studio" : "LM Studio / llama.cpp" + (g === "rtx3040" ? " · Extensa (experimental)" : ""),
+          format: g === "rtx50" ? "Raw NVFP4 (Extensa) or GGUF Q4_K_M" : "GGUF Q4_K_M (Flash Attention ON)",
+          alt: "Qwen3.5 27B (IQ4_XS / Q4_K_S) for dense reasoning",
+          speed: g === "rtx50" ? "140+ tok/s (Extensa)" : "Fast (~40–75 tok/s)",
+          cmdLabel: "Quickest CLI start (Ollama)",
+          cmd: "ollama run qwen3.5:27b",
+          callout: g !== "older" ? "<strong>Extensa ready:</strong> <a href=\"https://github.com/dialectmaterial/extensa\" target=\"_blank\" rel=\"noopener\">Extensa on GitHub ↗</a> " + (g === "rtx50" ? "supports 16 GB Blackwell natively on Linux and WSL2." : "has experimental RTX 30/40 support on Linux/WSL2.") : "",
+          extensa: g !== "older"
+        };
+      }
+      return {
+        tag: "100% in 16 GB VRAM", spec: nspec,
+        model: s.goal === "fast" ? "Qwen3.5 9B" : "Qwen3.5 27B",
+        quant: s.goal === "fast" ? "8-bit GGUF (~10 GB)" : "4-bit GGUF (IQ4_XS · ~14 GB)",
+        why: s.goal === "fast"
+          ? "Near-lossless 8-bit 9B fits completely in 16 GB VRAM with massive context headroom and instant speed."
+          : "Fits a strong 27B dense model inside 16 GB VRAM without leaning on system RAM. Turn on Flash Attention + Q8_0 KV cache in LM Studio.",
+        engine: "LM Studio or Ollama",
+        format: s.goal === "fast" ? "GGUF Q8_0" : "GGUF IQ4_XS / Q4_K_S",
+        alt: "Qwen3.5 9B (Q8_0) for long-context speed",
+        speed: s.goal === "fast" ? "Blazing fast (~75–110 tok/s)" : "Fast (~25–45 tok/s)",
+        cmdLabel: "Quickest CLI start (Ollama)",
+        cmd: s.goal === "fast" ? "ollama run qwen3.5:9b" : "ollama run qwen3.5:27b",
+        callout: "",
+        extensa: false
+      };
+    }
+
+    if (v === 24) {
+      return {
+        tag: "Zero Offload · 24–32 GB VRAM", spec: nspec,
+        model: s.goal === "concurrent" ? "Gemma 4 31B" : "Qwen4-35B-A3B",
+        quant: s.goal === "concurrent" ? "4-bit / FP8 (leaves room for parallel KV)" : "NVFP4 / 4-bit MoE · 100% in VRAM",
+        why: g === "rtx50"
+          ? "24–32 GB Blackwell (e.g., RTX 5090) bulk-loads every single expert of Qwen4-35B-A3B directly into VRAM with zero CPU misses."
+          : "24 GB+ VRAM fits Qwen4-35B-A3B or Gemma 4 31B completely on-GPU at full GDDR6X/GDDR7 bandwidth.",
+        engine: s.goal === "concurrent" ? "vLLM or SGLang (FP8 KV cache)" : (g === "rtx50" ? "Extensa or vLLM / llama.cpp" : "LM Studio / llama.cpp / vLLM"),
+        format: g === "rtx50" ? "NVFP4 (native Blackwell)" : "GGUF Q4_K_M / AWQ / FP8",
+        alt: "Gemma 4 31B (4-bit) or Qwen3.5 27B (Q4/Q6)",
+        speed: "Blazing fast (~100–180+ tok/s)",
+        cmdLabel: "Quickest CLI start (Ollama)",
+        cmd: "ollama run qwen3.5:27b",
+        callout: g === "rtx50" ? "<strong>Zero CPU misses:</strong> <a href=\"https://github.com/dialectmaterial/extensa\" target=\"_blank\" rel=\"noopener\">Extensa</a> automatically bulk-loads all 10,240 experts into VRAM on 24–32 GB Blackwell cards." : "",
+        extensa: g === "rtx50"
+      };
+    }
+
+    // 48–96 GB Workstation VRAM
+    if (s.goal === "concurrent") {
+      return {
+        tag: "Workstation · Multi-Session", spec: nspec,
+        model: "Gemma 4 31B (FP8) or Qwen4-35B-A3B",
+        quant: "FP8 / NVFP4 · leaves 30–60 GB VRAM free for KV cache",
+        why: "For multiple concurrent long-context sessions, don’t fill 85 GB with weights. Keeping weights around 25–45 GB in vLLM or SGLang with FP8 KV cache + prefix caching lets many parallel sessions fly.",
+        engine: "vLLM or SGLang (with FP8 KV cache + prefix caching)",
+        format: g === "rtx50" ? "FP8 or native NVFP4" : "FP8 / AWQ",
+        alt: "Qwen3.5 122B-A10B (NVFP4, ~65 GB) for fewer, heavier sessions",
+        speed: "Massive aggregate throughput (100+ tok/s per stream)",
+        cmdLabel: "Production serving (vLLM)",
+        cmd: "vllm serve google/gemma-4-31b-it --kv-cache-dtype fp8 --enable-prefix-caching",
+        callout: "<strong>Why not Extensa here?</strong> Extensa is built for single-user consumer GPUs. On 48–96 GB workstation cards serving concurrent sessions, <strong>vLLM</strong> and <strong>SGLang</strong> are purpose-built for continuous batching.",
+        extensa: false
+      };
+    }
+    return {
+      tag: "Workstation · 48–96 GB VRAM", spec: nspec,
+      model: "Qwen3.5 122B-A10B",
+      quant: "NVFP4 / 4-bit MoE · ~65–70 GB in VRAM",
+      why: "A 96 GB Blackwell card (or dual 48 GB rig) can run frontier 100B+ MoE models completely in VRAM at ~1.6 TB/s bandwidth — or run 30B dense models at lossless FP8/BF16 with huge context.",
+      engine: "vLLM or SGLang (llama.cpp for single-user)",
+      format: g === "rtx50" ? "Native NVFP4 or FP8" : "GGUF Q4_K_M / FP8",
+      alt: "MiniMax M2 (NVFP4) or Gemma 4 31B (FP8 / BF16)",
+      speed: "100+ tok/s on Blackwell GDDR7",
+      cmdLabel: "Production serving (vLLM)",
+      cmd: "vllm serve Qwen/Qwen3.5-122B-A10B --enable-prefix-caching",
+      callout: "<strong>Running parallel agents?</strong> Switch Priority above to <strong>Multiple sessions</strong> to reserve 30–50 GB of VRAM purely for concurrent KV caches.",
+      extensa: false
+    };
+  }
+
+  function render() {
+    var isNv = state.platform === "nvidia";
+    var isMac = state.platform === "mac";
+    var isCpu = state.platform === "cpu";
+
+    byId("box-nv-vram").hidden = !isNv;
+    byId("box-nv-ram").hidden = !isNv;
+    byId("box-nv-gen").hidden = !isNv;
+    byId("box-mac-ram").hidden = !isMac;
+    byId("box-cpu-ram").hidden = !isCpu;
+    byId("goal-step").textContent = isNv ? "5. Priority" : "3. Priority";
+
+    var r = recommend(state);
+    byId("out-tag").textContent = r.tag;
+    byId("out-spec").textContent = r.spec;
+    byId("out-model").textContent = r.model;
+    byId("out-quant").textContent = r.quant;
+    byId("out-why").textContent = r.why;
+    byId("out-engine").textContent = r.engine;
+    byId("out-format").textContent = r.format;
+    byId("out-alt").textContent = r.alt;
+    byId("out-speed").textContent = r.speed;
+    byId("out-cmd-label").textContent = r.cmdLabel;
+    byId("out-cmd").textContent = r.cmd;
+
+    var callout = byId("out-callout");
+    if (r.callout) {
+      callout.innerHTML = r.callout;
+      callout.hidden = false;
+    } else {
+      callout.hidden = true;
+    }
+    byId("btn-extensa").hidden = !r.extensa;
+  }
+
+  function bindGroup(groupId, attr, key, isNum) {
+    var el = byId(groupId);
+    if (!el) return;
+    el.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-" + attr + "]");
+      if (!btn) return;
+      var val = btn.getAttribute("data-" + attr);
+      state[key] = isNum ? Number(val) : val;
+      el.querySelectorAll("button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      render();
+    });
+  }
+
+  bindGroup("grp-platform", "platform", "platform", false);
+  bindGroup("grp-vram", "vram", "vram", true);
+  bindGroup("grp-nvram", "ram", "ram", true);
+  bindGroup("grp-gen", "gen", "gen", false);
+  bindGroup("grp-macram", "mac", "mac", true);
+  bindGroup("grp-cpuram", "cpu", "cpu", true);
+  bindGroup("grp-goal", "goal", "goal", false);
+
+  byId("btn-copy").addEventListener("click", function () {
+    var txt = byId("out-cmd").textContent;
+    var btn = this;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+      });
+    }
+  });
+
+  // Support optional URL presets like /localai/?p=mac&m=8 or /localai/?p=nvidia&v=12&r=16
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get("p") && ["nvidia", "mac", "cpu"].indexOf(q.get("p")) !== -1) state.platform = q.get("p");
+    if (q.get("v")) state.vram = Number(q.get("v"));
+    if (q.get("r")) state.ram = Number(q.get("r"));
+    if (q.get("g") && ["rtx50", "rtx3040", "older"].indexOf(q.get("g")) !== -1) state.gen = q.get("g");
+    if (q.get("m")) state.mac = Number(q.get("m"));
+    if (q.get("c")) state.cpu = Number(q.get("c"));
+    if (q.get("goal") && ["balanced", "fast", "concurrent"].indexOf(q.get("goal")) !== -1) state.goal = q.get("goal");
+    [
+      ["grp-platform", "platform", state.platform],
+      ["grp-vram", "vram", String(state.vram)],
+      ["grp-nvram", "ram", String(state.ram)],
+      ["grp-gen", "gen", state.gen],
+      ["grp-macram", "mac", String(state.mac)],
+      ["grp-cpuram", "cpu", String(state.cpu)],
+      ["grp-goal", "goal", state.goal]
+    ].forEach(function (pair) {
+      var g = byId(pair[0]);
+      if (!g) return;
+      g.querySelectorAll("button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-" + pair[1]) === pair[2]));
+      });
+    });
+  } catch (e) {}
+
+  render();
+})();
+</script>
