@@ -6,7 +6,7 @@ A Jekyll site on GitHub Pages. Pushing `main` publishes it. The README maps ever
 
 - `git pull` first: the owner edits `_data/home.yml` on GitHub directly.
 - Preview locally with `jekyll serve` (127.0.0.1:4000) or `jekyll build -d <dir>`; the gems are in the user gem directory (`GEM_PATH=~/.local/share/gem/ruby/3.4.0`). Live reload can serve a 0-byte copy of a file rewritten mid-copy; touch the file again.
-- Render checks: `chromium --headless=new --hide-scrollbars --window-size=390,844 --screenshot=<out>.png <url>` takes about 1 s per shot (run it per viewport/URL). Hand-rolled CDP scripts stall here: headless Chromium does not tick `requestAnimationFrame` unless a frame is captured, so never await rAF or rely on scroll/IntersectionObserver updates there.
+- Phone render checks: `node tools/phone-shot.mjs <url> <out> [width] [light|dark] [tap-selector]` (about 3 s; true device emulation, prints layout width and JS errors). Plain `chromium --window-size=390,...` is misleading: headless windows are at least ~500 px wide, so narrow shots are a wider layout cropped. Headless Chromium also does not tick `requestAnimationFrame` between captures, so never await it in a check.
 - Another agent may be editing this checkout at the same time: check `git log`/`git status` right before committing, and edit files in place rather than rewriting them from an earlier read.
 - Publish only what the owner names. Don't stage `_site/` or anything in `private/`.
 

@@ -75,10 +75,15 @@ image: /assets/share/localai.jpg
   align-items: center;
   gap: 6px;
 }
-.lai-pill:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+@media (hover: hover) {
+  .lai-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .lai-copy:hover { border-color: var(--accent); color: var(--accent); }
 }
+.lai-pill, .lai-copy, .lai-dock-link, .lai-res-actions .btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lai-pill:active, .lai-copy:active { border-color: var(--accent); }
 .lai-pill[aria-pressed="true"] {
   background: var(--ink);
   border-color: var(--ink);
@@ -100,6 +105,7 @@ image: /assets/share/localai.jpg
 
 /* Result card */
 .lai-result {
+  scroll-margin-top: 12px;
   background: var(--paper-2);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
@@ -222,10 +228,6 @@ image: /assets/share/localai.jpg
   background: transparent;
   color: var(--ink);
   cursor: pointer;
-}
-.lai-copy:hover {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 .lai-callout {
@@ -380,9 +382,9 @@ image: /assets/share/localai.jpg
   overflow: hidden;
   transition: border-color .2s ease;
 }
-.lai-art-card:hover {
+@media (hover: hover) { .lai-art-card:hover {
   border-color: rgba(195, 166, 238, .65);
-}
+} }
 .lai-art-stage {
   position: relative;
   width: 100%;
@@ -504,7 +506,14 @@ image: /assets/share/localai.jpg
 }
 @media (max-width: 560px) {
   .lai-facts { grid-template-columns: 1fr; }
-  .lai-pill { padding: 8px 11px; font-size: 13px; min-height: 38px; }
+  .lai-pill { padding: 8px 11px; font-size: 13.5px; min-height: 44px; }
+  .lai-cmd-row { flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 10px 10px 12px; }
+  .lai-cmd-row code { flex: 1 1 13em; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; }
+  .lai-copy { min-height: 40px; padding: 0 14px; margin-left: auto; }
+  .lai-res-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .lai-res-actions .btn { justify-content: center; text-align: center; min-height: 46px; }
+  .lai-art-cta { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+  .lai-art-foot { padding: 12px 14px; }
   .lai-pills { gap: 6px; }
   .lai-head .lai-lede { font-size: 17px; }
   .lai-steps-head { flex-direction: column; gap: 6px; }
@@ -1262,7 +1271,9 @@ image: /assets/share/localai.jpg
       if (!btn) return;
       var val = btn.getAttribute("data-" + attr);
       state[attr] = isNum ? Number(val) : val;
+      touched = true;
       render();
+      placeDock();
     });
   }
   bindGroup("grp-platform", "platform", false);
@@ -1303,10 +1314,11 @@ image: /assets/share/localai.jpg
   });
 
   // Mobile dock: show the pick while the result card is still below the fold.
-  var dock = byId("lai-dock"), card = byId("result-card"), queued = false;
+  // It appears after the first choice, so it never covers the controls on arrival.
+  var dock = byId("lai-dock"), card = byId("result-card"), queued = false, touched = false;
   function placeDock() {
     queued = false;
-    dock.classList.toggle("is-on", card.getBoundingClientRect().top > window.innerHeight - 120);
+    dock.classList.toggle("is-on", touched && card.getBoundingClientRect().top > window.innerHeight - 120);
   }
   function queueDock() { if (!queued) { queued = true; requestAnimationFrame(placeDock); } }
   window.addEventListener("scroll", queueDock, { passive: true });
