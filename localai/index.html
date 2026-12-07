@@ -742,8 +742,8 @@ image: /assets/share/localai.jpg
       </ol>
     </section>
 
-    <!-- Private setup calls + hardware-aware model release alerts -->
-    <section class="lai-funnel" aria-label="Private setup calls and model updates">
+    <!-- Private setup calls + local AI email updates -->
+    <section class="lai-funnel" aria-label="Private setup calls and local AI updates">
       <div class="lai-fbox">
         <p class="kicker">1-on-1 setup calls · €90 / 60 min</p>
         <h2 class="display">Want help setting this up live?</h2>
@@ -755,13 +755,13 @@ image: /assets/share/localai.jpg
       </div>
 
       <div class="lai-fbox is-quiet">
-        <p class="label">Model release alerts</p>
-        <h2 class="display">When a better model fits your machine</h2>
-        <p>Occasional plain-text alerts when a genuinely stronger open-weight model drops for local hardware. Nothing else.</p>
+        <p class="label">Local AI updates</p>
+        <h2 class="display">New models, benchmarks &amp; tools</h2>
+        <p>Occasional plain-text notes on open-weight releases, local inference engines and setups worth trying. Low volume, no fluff.</p>
         <form class="lai-sub-form" id="lai-sub-form" novalidate>
           <input type="text" name="website" class="lai-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="email" name="email" required placeholder="you@domain.com" autocomplete="email" aria-label="Email address">
-          <button type="submit" class="btn ghost" id="lai-sub-btn">Notify me</button>
+          <button type="submit" class="btn ghost" id="lai-sub-btn">Join list</button>
         </form>
         <p class="lai-sub-msg" id="lai-sub-msg" aria-live="polite"></p>
         <p class="lai-sub-fine">Unsubscribe link in every email · Stored in the EU only.</p>
@@ -1420,7 +1420,7 @@ image: /assets/share/localai.jpg
         var data = await res.json().catch(function () { return {}; });
         if (!res.ok || !data.ok) throw new Error(data.error || "Could not save.");
         subMsg.className = "lai-sub-msg is-ok";
-        subMsg.textContent = "Saved for " + specText(state) + ".";
+        subMsg.textContent = "You’re on the list.";
         subForm.reset();
       } catch (err) {
         subMsg.className = "lai-sub-msg is-err";
@@ -1428,7 +1428,7 @@ image: /assets/share/localai.jpg
           ? "Couldn’t reach the server. Please try again later."
           : err.message;
       } finally {
-        subBtn.disabled = false; subBtn.textContent = "Notify me";
+        subBtn.disabled = false; subBtn.textContent = "Join list";
       }
     });
   }
