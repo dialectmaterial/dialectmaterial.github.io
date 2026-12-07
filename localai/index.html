@@ -850,7 +850,7 @@ image: /assets/share/localai.jpg
           <tr>
             <td>RTX 30/40/50, 8–32 GB + 32 GB RAM</td>
             <td>Qwen4-35B-A3B</td>
-            <td>Extensa (Linux / Windows)</td>
+            <td>Extensa (Linux)</td>
             <td>Hot experts in VRAM, the rest in RAM and on the SSD.</td>
           </tr>
           <tr>
@@ -1080,12 +1080,12 @@ image: /assets/share/localai.jpg
           : v === 24
             ? "On 24 GB and larger cards, Extensa loads all 10,240 experts into VRAM, so the CPU never has to step in."
             : "More VRAM than the 8 GB laptop in the video, so Extensa caches more experts on the GPU and fewer tokens wait on the CPU.",
-        engine: "Extensa (Linux / Windows)", format: "Hugging Face safetensors (NVFP4), no conversion",
+        engine: "Extensa (Linux)", format: "Hugging Face safetensors (NVFP4), no conversion",
         alt: v >= 24 ? "Qwen3.6 27B in LM Studio or Ollama, any OS" : "Qwen3.5 9B in LM Studio or Ollama, any OS",
         speed: exact ? "112–128 tok/s measured" : "112–128 tok/s measured on 8 GB; more VRAM caches more experts",
-        cmds: [{ label: "Build Extensa", cmd: EXT_BUILD },
+        cmds: [{ label: "Build Extensa (Linux)", cmd: EXT_BUILD },
                { label: "Easiest start (Ollama, any OS)", cmd: "ollama run " + (v >= 24 ? "qwen3.6:27b" : v >= 16 ? "gemma4:26b" : v >= 12 ? "gemma4:12b" : "qwen3.5:9b") }],
-        callout: "<strong>Before you build:</strong> Linux or Windows with CUDA; needs 32 GB+ RAM and about 46 GB free on an NVMe SSD. The README has the download and serve commands.",
+        callout: "<strong>Before you build:</strong> Linux with CUDA; needs 32 GB+ RAM and about 46 GB free on an NVMe SSD. The README has the download and serve commands.",
         extensa: true };
     }
 
@@ -1205,7 +1205,7 @@ image: /assets/share/localai.jpg
       res.speed = res.speed + " · varies with driver";
       res.callout = "<strong>AMD Radeon:</strong> Ollama uses ROCm on <a href=\"https://docs.ollama.com/gpu\" target=\"_blank\" rel=\"noopener\">supported cards</a>; LM Studio’s Vulkan runtime works on almost any Radeon. <strong>Intel Arc:</strong> use LM Studio with the Vulkan runtime, or llama.cpp’s Vulkan build. NVFP4 and Extensa are NVIDIA-only." + (res.callout ? "<br><br>" + res.callout : "");
     } else if (big && v >= 8 && v <= 24 && gen === "rtx3040" && g === "balanced") {
-      res.callout = "<strong>Want Qwen4-35B-A3B?</strong> " + EXT + " runs the 36 GB model from the video on RTX 30 and 40-series GPUs too (Linux and Windows).";
+      res.callout = "<strong>On Linux?</strong> " + EXT + " runs the 36 GB model from the video on RTX 30 and 40-series GPUs too.";
       res.extensa = true;
     } else if (nv && gen === "rtx50" && !big && v >= 8 && v <= 16 && g === "balanced") {
       res.callout = "<strong>About the video setup:</strong> " + EXT + " needs 32 GB+ of system RAM on 8–16 GB cards to hold the experts. With " + r + " GB, stay inside VRAM.";
