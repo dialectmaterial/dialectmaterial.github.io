@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <title>Moved · {{ site.title }}</title>
-  <link rel="canonical" href="{{ site.url }}{{ page.redirect_to }}">
+  {%- assign target = page.redirect_to -%}{%- unless target contains "://" -%}{%- assign target = site.url | append: page.redirect_to -%}{%- endunless %}
+  <link rel="canonical" href="{{ target }}">
   <meta name="robots" content="noindex">
   <meta http-equiv="refresh" content="0; url={{ page.redirect_to }}">
   <script>location.replace({{ page.redirect_to | jsonify }} + location.hash);</script>
 </head>
 <body>
-  <p>This page has moved to <a href="{{ page.redirect_to }}">{{ site.url }}{{ page.redirect_to }}</a>.</p>
+  <p>This page has moved to <a href="{{ page.redirect_to }}">{{ target }}</a>.</p>
 </body>
 </html>

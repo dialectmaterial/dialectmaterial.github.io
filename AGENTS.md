@@ -13,7 +13,7 @@ A Jekyll site on GitHub Pages. Pushing `main` publishes it. The README maps ever
 ## Things that stay offline or untouched
 
 - `private/` (gitignored) holds unpublished drafts (About pages). `about.md` and `glossary.md` stay `published: false` until the owner says otherwise.
-- The local `insta` branch: don't rebase, push or change it unless asked. The `/insta/` page itself is live on `main`.
+- The local `insta` branch: don't rebase, push or change it unless asked. `/insta/` now redirects to the real Instagram profile; the old archive page is in git history (data still in `_data/insta*`).
 
 ## Content conventions
 
