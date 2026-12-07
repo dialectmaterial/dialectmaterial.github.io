@@ -548,9 +548,12 @@ image: /assets/share/localai.jpg
 }
 .lai-sub-form input[type="email"]:focus { outline: none; border-color: var(--accent); }
 .lai-sub-form .btn { cursor: pointer; min-height: 44px; white-space: nowrap; }
-.lai-sub-msg { font: 500 13px/1.4 var(--sans); color: var(--muted); min-height: 1.2em; }
+.lai-fbox .lai-sub-msg { font: 500 13px/1.4 var(--sans); color: var(--muted); min-height: 1.2em; }
 .lai-sub-msg.is-ok { color: var(--accent); }
 .lai-sub-msg.is-err { color: #b42318; }
+:root[data-theme="dark"] .lai-sub-msg.is-err { color: #f97066; }
+.lai-sub-msg:empty { display: none; }
+.lai-fbox .lai-sub-fine { font: 400 12.5px/1.4 var(--sans); color: var(--muted); margin: 0; }
 .lai-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @media (max-width: 820px) {
   .lai-funnel { grid-template-columns: 1fr; }
@@ -753,7 +756,7 @@ image: /assets/share/localai.jpg
 
       <div class="lai-fbox is-quiet">
         <p class="label">Model release alerts</p>
-        <h2 class="display">When a better model fits your GPU</h2>
+        <h2 class="display">When a better model fits your machine</h2>
         <p>Occasional plain-text alerts when a genuinely stronger open-weight model drops for local hardware. Nothing else.</p>
         <form class="lai-sub-form" id="lai-sub-form" novalidate>
           <input type="text" name="website" class="lai-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -761,6 +764,7 @@ image: /assets/share/localai.jpg
           <button type="submit" class="btn ghost" id="lai-sub-btn">Notify me</button>
         </form>
         <p class="lai-sub-msg" id="lai-sub-msg" aria-live="polite"></p>
+        <p class="lai-sub-fine">Unsubscribe link in every email · Stored in the EU only.</p>
       </div>
     </section>
   </section>
@@ -782,11 +786,11 @@ image: /assets/share/localai.jpg
         <div>
           <p class="kicker">From the video · Open source (Apache-2.0)</p>
           <h2 class="display" id="extensa-h">Extensa: 112–128 tok/s on an 8 GB laptop</h2>
-          <p>A C++20 and CUDA inference engine with no Python runtime, built from scratch to run the 36 GB Qwen4-35B-A3B across VRAM, system RAM, CPU and NVMe SSD. Made for RTX 50-series GPUs, with experimental RTX 30/40 support.</p>
+          <p>An inference engine for the new 36 GB Qwen4-35B-A3B, splitting it across VRAM, system RAM, CPU and NVMe SSD. Runs on RTX 50, 40 and 30-series GPUs.</p>
         </div>
         <div class="lai-extensa-actions">
           <a class="btn light" href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">View on GitHub ↗</a>
-          <a class="btn light" href="/work/?ref=localai-extensa">Private call →</a>
+          <a class="btn light" id="btn-extensa-call" href="/work/?ref=localai-extensa">Private call →</a>
           <a class="btn light" href="https://www.instagram.com/objetlila" target="_blank" rel="noopener">Follow @objetlila ↗</a>
         </div>
       </div>
@@ -844,9 +848,9 @@ image: /assets/share/localai.jpg
             <td>About 6.6 GB, so it stays 100% in fast VRAM.</td>
           </tr>
           <tr>
-            <td>RTX 50, 8–32 GB + 32 GB RAM</td>
+            <td>RTX 30/40/50, 8–32 GB + 32 GB RAM</td>
             <td>Qwen4-35B-A3B</td>
-            <td>Extensa (Linux)</td>
+            <td>Extensa (Linux / Windows)</td>
             <td>Hot experts in VRAM, the rest in RAM and on the SSD.</td>
           </tr>
           <tr>
@@ -1076,12 +1080,12 @@ image: /assets/share/localai.jpg
           : v === 24
             ? "On 24 GB and larger cards, Extensa loads all 10,240 experts into VRAM, so the CPU never has to step in."
             : "More VRAM than the 8 GB laptop in the video, so Extensa caches more experts on the GPU and fewer tokens wait on the CPU.",
-        engine: "Extensa (Linux)", format: "Hugging Face safetensors (NVFP4), no conversion",
+        engine: "Extensa (Linux / Windows)", format: "Hugging Face safetensors (NVFP4), no conversion",
         alt: v >= 24 ? "Qwen3.6 27B in LM Studio or Ollama, any OS" : "Qwen3.5 9B in LM Studio or Ollama, any OS",
         speed: exact ? "112–128 tok/s measured" : "112–128 tok/s measured on 8 GB; more VRAM caches more experts",
-        cmds: [{ label: "Build Extensa (Linux)", cmd: EXT_BUILD },
+        cmds: [{ label: "Build Extensa", cmd: EXT_BUILD },
                { label: "Easiest start (Ollama, any OS)", cmd: "ollama run " + (v >= 24 ? "qwen3.6:27b" : v >= 16 ? "gemma4:26b" : v >= 12 ? "gemma4:12b" : "qwen3.5:9b") }],
-        callout: "<strong>Before you build:</strong> Linux with CUDA; needs 32 GB+ RAM and about 46 GB free on an NVMe SSD. The README has the download and serve commands.",
+        callout: "<strong>Before you build:</strong> Linux or Windows with CUDA; needs 32 GB+ RAM and about 46 GB free on an NVMe SSD. The README has the download and serve commands.",
         extensa: true };
     }
 
@@ -1201,7 +1205,7 @@ image: /assets/share/localai.jpg
       res.speed = res.speed + " · varies with driver";
       res.callout = "<strong>AMD Radeon:</strong> Ollama uses ROCm on <a href=\"https://docs.ollama.com/gpu\" target=\"_blank\" rel=\"noopener\">supported cards</a>; LM Studio’s Vulkan runtime works on almost any Radeon. <strong>Intel Arc:</strong> use LM Studio with the Vulkan runtime, or llama.cpp’s Vulkan build. NVFP4 and Extensa are NVIDIA-only." + (res.callout ? "<br><br>" + res.callout : "");
     } else if (big && v >= 8 && v <= 24 && gen === "rtx3040" && g === "balanced") {
-      res.callout = "<strong>On Linux?</strong> " + EXT + " has experimental RTX 30/40 support for running the 36 GB Qwen4-35B-A3B from the video on this card.";
+      res.callout = "<strong>Want Qwen4-35B-A3B?</strong> " + EXT + " runs the 36 GB model from the video on RTX 30 and 40-series GPUs too (Linux and Windows).";
       res.extensa = true;
     } else if (nv && gen === "rtx50" && !big && v >= 8 && v <= 16 && g === "balanced") {
       res.callout = "<strong>About the video setup:</strong> " + EXT + " needs 32 GB+ of system RAM on 8–16 GB cards to hold the experts. With " + r + " GB, stay inside VRAM.";
@@ -1321,6 +1325,8 @@ image: /assets/share/localai.jpg
     byId("dock-m").textContent = r.model;
     var teamBtn = byId("btn-team-setup");
     if (teamBtn) teamBtn.href = "/work/?ref=localai&hw=" + encodeURIComponent(specText(state));
+    var extBtn = byId("btn-extensa-call");
+    if (extBtn) extBtn.href = "/work/?ref=localai-extensa&hw=" + encodeURIComponent(specText(state));
     if (lastModel !== null && lastModel !== r.model) { flash(byId("out-model")); flash(byId("lai-dock")); }
     lastModel = r.model;
 
@@ -1418,7 +1424,9 @@ image: /assets/share/localai.jpg
         subForm.reset();
       } catch (err) {
         subMsg.className = "lai-sub-msg is-err";
-        subMsg.textContent = err.message || "Could not save right now.";
+        subMsg.textContent = err instanceof TypeError || !err.message
+          ? "Couldn’t reach the server. Please try again later."
+          : err.message;
       } finally {
         subBtn.disabled = false; subBtn.textContent = "Notify me";
       }

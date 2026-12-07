@@ -8,8 +8,13 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
 .wk-hero-wrap { padding-top: clamp(32px, 5vw, 60px); padding-bottom: clamp(40px, 6vw, 68px); }
 .wk-hero {
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(28px, 4.5vw, 60px); align-items: start;
+  grid-template-areas: "copy card" "points card" ". card";
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(28px, 4.5vw, 60px); align-items: start;
 }
+.wk-copy { grid-area: copy; }
+.wk-card { grid-area: card; }
+.wk-points { grid-area: points; }
 .wk-copy h1 { font-size: clamp(42px, 5.8vw, 70px); margin: 12px 0 16px; line-height: 1.01; }
 .wk-lede { margin: 0; font-size: 18.5px; line-height: 1.58; color: var(--ink-2); max-width: 34em; }
 .wk-price-row {
@@ -20,6 +25,7 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
 }
 .wk-price-row strong { font: 400 26px/1 var(--display); color: var(--ink); letter-spacing: -0.01em; }
 .wk-price-sep { color: var(--edge); }
+@media (max-width: 560px) { .wk-price-sep { display: none; } .wk-price-row { display: grid; gap: 6px; } }
 .wk-points {
   list-style: none; margin: 22px 0 0; padding: 20px 0 0; border-top: 1px solid var(--rule);
   display: grid; gap: 13px;
@@ -41,7 +47,7 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
 .wk-form { display: grid; gap: 13px; }
 .wk-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .wk-field { display: grid; gap: 5px; }
-.wk-field label { font: 600 11px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.wk-field label, .wk-legend { margin: 0; font: 600 11px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .wk-field input, .wk-field textarea {
   width: 100%; font: 400 15.5px/1.4 var(--serif); color: var(--ink);
   background: var(--paper); border: 1px solid var(--edge); border-radius: var(--radius);
@@ -52,7 +58,7 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
 .wk-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .wk-pill {
   font: 500 12.5px/1.2 var(--sans); padding: 8px 11px; border-radius: var(--radius); cursor: pointer;
-  border: 1px solid var(--edge); background: var(--paper); color: var(--ink); min-height: 36px;
+  border: 1px solid var(--edge); background: var(--paper); color: var(--ink); min-height: 44px;
 }
 .wk-pill:hover { border-color: var(--accent); color: var(--accent); }
 .wk-pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
@@ -61,6 +67,7 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
 .wk-status { font: 500 13.5px/1.45 var(--sans); color: var(--ink-2); margin: 0; }
 .wk-status.is-ok { color: var(--accent); }
 .wk-status.is-err { color: #b42318; }
+:root[data-theme="dark"] .wk-status.is-err { color: #f97066; }
 .wk-alt { margin: 12px 0 0; font: 400 13px/1.5 var(--sans); color: var(--muted); text-align: center; }
 .wk-alt a { color: var(--accent); text-underline-offset: 3px; }
 
@@ -71,7 +78,7 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
   padding: clamp(32px, 4.5vw, 48px) 0;
 }
 .wk-stats {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;
 }
 .wk-stat { border-left: 1px solid rgba(237, 232, 220, .18); padding-left: 20px; }
 .wk-stat:first-child { border-left: 0; padding-left: 0; }
@@ -97,12 +104,16 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
 .wk-col .wk-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule); font: 500 12.5px/1.45 var(--sans); color: var(--muted); }
 
 @media (max-width: 920px) {
-  .wk-hero { grid-template-columns: 1fr; }
-  .wk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wk-stat:nth-child(3) { border-left: 0; padding-left: 0; }
+  .wk-hero { grid-template-columns: 1fr; grid-template-areas: "copy" "card" "points"; grid-template-rows: auto; row-gap: 28px; }
+  .wk-points { margin-top: 0; }
   .wk-cols { grid-template-columns: 1fr; padding-top: 0; }
   .wk-col { padding: 24px 0; border-left: 0; border-top: 1px solid var(--rule); }
   .wk-col:first-child { border-top: 0; }
+}
+@media (max-width: 680px) {
+  .wk-stats { grid-template-columns: 1fr; gap: 18px; }
+  .wk-stat, .wk-stat:first-child { border-left: 0; padding-left: 0; border-top: 1px solid rgba(237, 232, 220, .18); padding-top: 18px; }
+  .wk-stat:first-child { border-top: 0; padding-top: 0; }
 }
 @media (max-width: 560px) {
   .wk-row-2 { grid-template-columns: 1fr; }
@@ -115,34 +126,29 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
       <div class="wk-copy">
         <p class="kicker">Private Local AI · 1-on-1 Setup Calls</p>
         <h1 class="display">Get private AI running on your machine.</h1>
-        <p class="wk-lede">I open two 1-on-1 slots a week to help you pick the right open-weight models, set up your Mac, laptop, or desktop GPU, and get a fast offline AI workflow running — without spending a weekend fighting configs.</p>
+        <p class="wk-lede">Two 1-on-1 slots a week. We pick models that fit your Mac, laptop or GPU and get them running offline: in an hour, not a weekend.</p>
         <div class="wk-price-row">
           <strong>€90</strong>
           <span>60-minute call + written notes</span>
           <span class="wk-price-sep">·</span>
           <span>Max 2 slots / week</span>
         </div>
-        <ul class="wk-points">
-          <li><span>01</span><div><strong>Your actual machine</strong> — MacBook, Mac Studio, Windows/Linux laptop, or desktop GPU. We get the fastest setup that fits your real RAM and VRAM.</div></li>
-          <li><span>02</span><div><strong>Working offline workflow</strong> — live screen-share setup with LM Studio, Ollama, MLX, llama.cpp, Open WebUI, or Extensa for private chat, PDFs, and coding.</div></li>
-          <li><span>03</span><div><strong>Buying advice included</strong> — unsure what Mac or GPU to buy for local AI? We match the specs to your budget so you don’t overspend or hit memory bottlenecks.</div></li>
-        </ul>
       </div>
 
       <div class="wk-card" id="inquire">
         <div class="wk-card-head">
-          <p class="label">Request a slot · €90 / 60 min</p>
+          <p class="label">Request a slot</p>
           <h2 class="display">Tell me what you’re setting up</h2>
-          <p>Max 2 slots per week · Pay only after we confirm a time</p>
+          <p>Pay only once we’ve booked a time.</p>
         </div>
         <form class="wk-form" id="inquiry-form" novalidate>
           <input type="text" name="website" class="wk-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="wk-field">
-            <label>What do you need help with?</label>
-            <div class="wk-pills" role="group" aria-label="Call focus" id="scope-group">
-              <button type="button" class="wk-pill" data-scope="audit" aria-pressed="true">Set up my laptop / Mac</button>
-              <button type="button" class="wk-pill" data-scope="deployment" aria-pressed="false">Choosing hardware to buy</button>
-              <button type="button" class="wk-pill" data-scope="other" aria-pressed="false">Private PDFs / coding setup</button>
+            <p class="wk-legend" id="scope-l">What do you need help with?</p>
+            <div class="wk-pills" role="group" aria-labelledby="scope-l" id="scope-group">
+              <button type="button" class="wk-pill" data-scope="setup" aria-pressed="true">Set up my laptop / Mac</button>
+              <button type="button" class="wk-pill" data-scope="buying" aria-pressed="false">Choosing hardware to buy</button>
+              <button type="button" class="wk-pill" data-scope="workflow" aria-pressed="false">Private PDFs / coding setup</button>
             </div>
           </div>
           <div class="wk-row-2">
@@ -155,15 +161,9 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
               <input id="f-email" name="email" type="email" required placeholder="you@domain.com" autocomplete="email">
             </div>
           </div>
-          <div class="wk-row-2">
-            <div class="wk-field">
-              <label for="f-hw">Your hardware (or budget)</label>
-              <input id="f-hw" name="hardware" type="text" placeholder="e.g. M3 Mac 24 GB, RTX 4070, or €1.5k budget">
-            </div>
-            <div class="wk-field">
-              <label for="f-org">Solo or small team? (optional)</label>
-              <input id="f-org" name="org" type="text" placeholder="e.g. Just me, or 3-person studio">
-            </div>
+          <div class="wk-field">
+            <label for="f-hw">Your hardware (or budget)</label>
+            <input id="f-hw" name="hardware" type="text" placeholder="e.g. M3 Mac 24 GB, RTX 4070, or €1.5k budget">
           </div>
           <div class="wk-field">
             <label for="f-msg">What do you want to run locally?</label>
@@ -174,6 +174,12 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
         </form>
         <p class="wk-alt">Or write directly: <a href="mailto:dimitricrooijmans@gmail.com">dimitricrooijmans@gmail.com</a> · <a href="https://www.instagram.com/objetlila" target="_blank" rel="noopener">@objetlila</a></p>
       </div>
+
+      <ul class="wk-points">
+        <li><span>01</span><div><strong>Your actual machine</strong> — MacBook, Mac Studio, Windows/Linux laptop, or desktop GPU. We get the fastest setup that fits your real RAM and VRAM.</div></li>
+        <li><span>02</span><div><strong>Working offline workflow</strong> — live screen-share setup with LM Studio, Ollama, MLX, llama.cpp, Open WebUI, or Extensa for private chat, PDFs, and coding.</div></li>
+        <li><span>03</span><div><strong>Buying advice included</strong> — unsure what Mac or GPU to buy for local AI? We match the specs to your budget so you don’t overspend or hit memory bottlenecks.</div></li>
+      </ul>
     </div>
   </section>
 
@@ -181,19 +187,15 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
     <div class="wrap wk-stats">
       <div class="wk-stat">
         <p class="wk-stat-v">112–128 tok/s</p>
-        <p class="wk-stat-k">36 GB Qwen4-35B on 8 GB VRAM via <a href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">Extensa ↗</a></p>
+        <p class="wk-stat-k">36 GB Qwen4-35B on an 8 GB RTX 50 laptop via <a href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">Extensa ↗</a></p>
       </div>
       <div class="wk-stat">
         <p class="wk-stat-v">100% offline</p>
         <p class="wk-stat-k">Pull the network cable; prompts and files stay on your box</p>
       </div>
       <div class="wk-stat">
-        <p class="wk-stat-v">Mac · Linux</p>
-        <p class="wk-stat-k">MLX, LM Studio, Ollama, llama.cpp, vLLM, and CUDA</p>
-      </div>
-      <div class="wk-stat">
-        <p class="wk-stat-v">€90 · 60 min</p>
-        <p class="wk-stat-k">Max 2 slots per week · Pay only after we confirm a fit</p>
+        <p class="wk-stat-v">Mac · Windows · Linux</p>
+        <p class="wk-stat-k">LM Studio, Ollama, MLX, llama.cpp</p>
       </div>
     </div>
   </section>
@@ -201,26 +203,26 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
   <section class="wrap wk-scope-wrap" aria-labelledby="scope-h">
     <div class="wk-scope-head">
       <h2 class="display" id="scope-h">How a call works</h2>
-      <p class="meta">Simple · Honest · No lock-in</p>
+      <p class="meta">No retainers</p>
     </div>
     <div class="wk-cols">
       <div class="wk-col">
         <p class="wk-col-k">01 · Before we book</p>
         <h3>Quick fit check</h3>
         <p>Send a short note on your machine and goal. If the free <a href="/localai/">Hardware Guide</a> already solves it — or if it’s outside what I work on — I’ll tell you upfront and save you the call.</p>
-        <p class="wk-foot">No payment upfront. You only pay once we agree on a slot.</p>
+        <p class="wk-foot">Pay only once we’ve booked a time.</p>
       </div>
       <div class="wk-col">
         <p class="wk-col-k">02 · 60-minute call</p>
         <h3>Live setup &amp; tuning</h3>
         <p>We pick the best open-weight models for your RAM and VRAM, install your local runner and chat UI over screen-share, and test real prompts on your own files completely offline.</p>
-        <p class="wk-foot">Mac, Windows, or Linux · Solo setups and small teams.</p>
+        <p class="wk-foot">Mac, Windows or Linux · Laptops, Macs and single-GPU PCs.</p>
       </div>
       <div class="wk-col">
         <p class="wk-col-k">03 · After the call</p>
         <h3>Written notes &amp; commands</h3>
         <p>After we wrap up, I send a clean summary of your model tags, settings, and exact commands so you never lose the configuration and can update it cleanly later.</p>
-        <p class="wk-foot">One-off €90 session · No retainers, no subscriptions.</p>
+        <p class="wk-foot">One-off session · No retainers, no subscriptions.</p>
       </div>
     </div>
   </section>
@@ -230,10 +232,10 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
 (function () {
   // Backend: ~/Projects/code/actualspirit-inquiry (Cloudflare Worker + EU D1)
   var ENDPOINT = "https://inquire.actualspirit.com/submit";
-  var scope = "audit";
+  var scope = "setup";
   var q = new URLSearchParams(location.search);
   if (q.get("hw")) { var hwEl = document.getElementById("f-hw"); if (hwEl) hwEl.value = q.get("hw"); }
-  if (q.get("scope") && ["audit", "deployment", "other"].indexOf(q.get("scope")) !== -1) scope = q.get("scope");
+  if (q.get("scope") && ["setup", "buying", "workflow"].indexOf(q.get("scope")) !== -1) scope = q.get("scope");
 
   var grp = document.getElementById("scope-group");
   function syncScope() {
@@ -259,7 +261,6 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
     var payload = {
       name: form.name.value.trim(),
       email: form.email.value.trim(),
-      org: form.org.value.trim(),
       hardware: form.hardware.value.trim(),
       message: form.message.value.trim(),
       website: form.website.value,
@@ -282,11 +283,13 @@ description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get pr
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok || !data.ok) throw new Error(data.error || "Could not send. Please email directly.");
       status.className = "wk-status is-ok";
-      status.textContent = "Received. I’ll reply to " + payload.email + " within 1–2 business days.";
+      status.textContent = "Received. I’ll reply to " + payload.email + " within a few days.";
       form.reset();
     } catch (err) {
       status.className = "wk-status is-err";
-      status.textContent = err.message || "Could not send. Please email dimitricrooijmans@gmail.com.";
+      status.textContent = err instanceof TypeError || !err.message
+        ? "Couldn’t reach the server. Please email dimitricrooijmans@gmail.com."
+        : err.message;
     } finally {
       btn.disabled = false;
       btn.textContent = "Request a €90 call";
