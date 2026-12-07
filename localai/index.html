@@ -749,7 +749,7 @@ image: /assets/share/localai.jpg
         <h2 class="display">Want help setting this up live?</h2>
         <p>I open two private 60-minute slots a week to help you pick models, configure your Mac or GPU, and get a fast offline workflow running.</p>
         <div class="lai-fbox-act">
-          <a class="btn" id="btn-team-setup" href="/work/?ref=localai">Request a call →</a>
+          <a class="btn" id="btn-team-setup" href="/calls/?ref=localai">Request a call →</a>
           <span class="meta">Max 2 slots / week · No retainers</span>
         </div>
       </div>
@@ -790,7 +790,7 @@ image: /assets/share/localai.jpg
         </div>
         <div class="lai-extensa-actions">
           <a class="btn light" href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">View on GitHub ↗</a>
-          <a class="btn light" id="btn-extensa-call" href="/work/?ref=localai-extensa">Private call →</a>
+          <a class="btn light" id="btn-extensa-call" href="/calls/?ref=localai-extensa">Private call →</a>
           <a class="btn light" href="https://www.instagram.com/objetlila" target="_blank" rel="noopener">Follow @objetlila ↗</a>
         </div>
       </div>
@@ -1324,9 +1324,9 @@ image: /assets/share/localai.jpg
     byId("dock-k").textContent = r.tag;
     byId("dock-m").textContent = r.model;
     var teamBtn = byId("btn-team-setup");
-    if (teamBtn) teamBtn.href = "/work/?ref=localai&hw=" + encodeURIComponent(specText(state));
+    if (teamBtn) teamBtn.href = "/calls/?ref=localai&hw=" + encodeURIComponent(specText(state));
     var extBtn = byId("btn-extensa-call");
-    if (extBtn) extBtn.href = "/work/?ref=localai-extensa&hw=" + encodeURIComponent(specText(state));
+    if (extBtn) extBtn.href = "/calls/?ref=localai-extensa&hw=" + encodeURIComponent(specText(state));
     if (lastModel !== null && lastModel !== r.model) { flash(byId("out-model")); flash(byId("lai-dock")); }
     lastModel = r.model;
 
