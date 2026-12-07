@@ -23,3 +23,4 @@ A Jekyll site on GitHub Pages. Pushing `main` publishes it. The README maps ever
 - Topic names are the owner's choice ("Modern philosophy", "Dialectical materialism"); don't rename them.
 - `a-rose-is-a-rose/index.html` is a build product of an artwork project outside this repo; replace it whole rather than editing it.
 - `local/index.html` ("Open-Source Must Win" in dot art) is likewise built by `~/Pictures/artwork/open-source-must-win/build.py` (run with the ascii-art venv); replace it whole.
+- Local AI funnel (`/localai/` and `/work/`): both use `_layouts/localai.html` (intentionally separate from philosophy/essays/Substack). Forms post to `https://inquire.actualspirit.com/submit` and `/subscribe` (Cloudflare Worker + EU D1 in `~/Projects/code/actualspirit-inquiry`, inspected via `~/Projects/code/actualspirit-inquiry/leads`).

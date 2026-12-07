@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% assign desc = page.description | default: "Private offline local AI guides and 1-on-1 setup calls by Dimitri Crooijmans." %}
+  {% assign head_title = page.title | append: " · Dimitri Crooijmans" %}
+  {% assign share_image = page.image | default: "/assets/share/localai.jpg" %}
+  <title>{{ head_title | strip_html }}</title>
+  <meta name="description" content="{{ desc | strip_html | strip_newlines | escape }}">
+  <meta name="author" content="{{ site.author }}">
+  <link rel="canonical" href="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
+  <meta property="og:site_name" content="Dimitri Crooijmans · Local AI">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title | default: head_title | escape }}">
+  <meta property="og:description" content="{{ desc | strip_html | strip_newlines | escape }}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url | replace: 'index.html', '' }}">
+  <meta property="og:image" content="{{ site.url }}{{ share_image }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#f3f0e6">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+    function setBar() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = document.documentElement.dataset.theme === "dark" ? "#16141a" : "#f3f0e6"; }
+  </script>
+  <link rel="preload" href="/assets/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/style.css">
+  <style>
+    .lai-nav-mark { display: inline-flex; align-items: baseline; gap: 10px; }
+    .lai-nav-tag { font: 600 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    @media (max-width: 640px) {
+      .lai-nav-tag { display: none; }
+      .topbar nav { gap: 14px; }
+      .topbar .cta { padding: 7px 10px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="wordmark lai-nav-mark" href="/localai/">Dimitri Crooijmans <span class="lai-nav-tag">Local AI</span></a>
+      <nav>
+        {% assign section = page.url | split: "/" | slice: 1 | first %}
+        <a href="/localai/"{% if section == "localai" %} aria-current="page"{% endif %}>Hardware Guide</a>
+        <a href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">Extensa ↗</a>
+        <button class="theme" type="button" aria-label="Switch between light and dark">
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+        <a class="cta" href="/work/"{% if section == "work" %} aria-current="page"{% endif %}>Private Calls</a>
+      </nav>
+    </div>
+  </header>
+
+{{ content }}
+
+  <footer class="footer">
+    <div class="wrap">
+      <a class="wordmark" href="/localai/">Dimitri Crooijmans</a>
+      <nav>
+        <a href="/localai/">Hardware Guide</a>
+        <a href="/work/">Private Calls</a>
+        <a href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.instagram.com/objetlila" target="_blank" rel="noopener">Instagram</a>
+        <a href="mailto:dimitricrooijmans@gmail.com">Email</a>
+      </nav>
+      <p class="fine">Local AI hardware &amp; offline setups · Netherlands &amp; remote worldwide</p>
+    </div>
+  </footer>
+  {% if site.cloudflare_analytics != "" %}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ site.cloudflare_analytics }}"}'></script>{% endif %}
+  <script>
+    document.querySelector(".theme").addEventListener("click", function () {
+      var root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      this.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+      setBar();
+      try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    });
+    document.querySelector(".theme").setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
+    setBar();
+  </script>
+</body>
+</html>

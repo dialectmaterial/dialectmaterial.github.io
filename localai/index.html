@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: localai
 title: Local AI Hardware Picker
 permalink: /localai/
 description: Pick your NVIDIA, AMD or Intel GPU, Mac memory or plain RAM to find the open-weight local AI model that fits your machine, with a copyable command and a two-minute offline setup guide.
@@ -526,6 +526,40 @@ image: /assets/share/localai.jpg
   .lai-table td:nth-child(2) { font-size: 16px; color: var(--ink); font-weight: 600; }
   .lai-table td:nth-child(3) { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 }
+/* Private calls CTA + local-AI model alerts strip */
+.lai-funnel {
+  margin-top: clamp(32px, 4.5vw, 48px);
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px; align-items: stretch;
+}
+.lai-fbox {
+  background: var(--paper-2); border: 1px solid var(--rule-strong); border-radius: var(--radius);
+  padding: clamp(20px, 2.8vw, 28px); display: flex; flex-direction: column; gap: 10px;
+}
+.lai-fbox.is-quiet { border-color: var(--rule); }
+.lai-fbox h2 { font-size: clamp(26px, 3vw, 34px); margin: 2px 0 0; }
+.lai-fbox p { margin: 0; font-size: 16px; line-height: 1.54; color: var(--ink-2); }
+.lai-fbox .lai-fbox-act { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.lai-sub-form { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+.lai-sub-form input[type="email"] {
+  flex: 1 1 160px; min-width: 0; font: 400 15px/1.3 var(--serif); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--edge); border-radius: var(--radius);
+  padding: 10px 12px; min-height: 44px;
+}
+.lai-sub-form input[type="email"]:focus { outline: none; border-color: var(--accent); }
+.lai-sub-form .btn { cursor: pointer; min-height: 44px; white-space: nowrap; }
+.lai-sub-msg { font: 500 13px/1.4 var(--sans); color: var(--muted); min-height: 1.2em; }
+.lai-sub-msg.is-ok { color: var(--accent); }
+.lai-sub-msg.is-err { color: #b42318; }
+.lai-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 820px) {
+  .lai-funnel { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+  .lai-sub-form { flex-direction: column; }
+  .lai-sub-form input[type="email"] { flex: 0 0 auto; width: 100%; }
+  .lai-sub-form .btn { width: 100%; justify-content: center; }
+}
 </style>
 
 <main>
@@ -704,6 +738,31 @@ image: /assets/share/localai.jpg
         </li>
       </ol>
     </section>
+
+    <!-- Private setup calls + hardware-aware model release alerts -->
+    <section class="lai-funnel" aria-label="Private setup calls and model updates">
+      <div class="lai-fbox">
+        <p class="kicker">Limited 1-on-1 calls</p>
+        <h2 class="display">Want help setting up private AI?</h2>
+        <p>I open a few paid 1-on-1 slots a week to help founders, teams, and individuals size hardware and get an offline AI setup running cleanly.</p>
+        <div class="lai-fbox-act">
+          <a class="btn" id="btn-team-setup" href="/work/?ref=localai">Request a call →</a>
+          <span class="meta">EU &amp; remote worldwide</span>
+        </div>
+      </div>
+
+      <div class="lai-fbox is-quiet">
+        <p class="label">Model release alerts</p>
+        <h2 class="display">When a better model fits your GPU</h2>
+        <p>Occasional plain-text alerts when a genuinely stronger open-weight model drops for local hardware. Nothing else.</p>
+        <form class="lai-sub-form" id="lai-sub-form" novalidate>
+          <input type="text" name="website" class="lai-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="email" name="email" required placeholder="you@domain.com" autocomplete="email" aria-label="Email address">
+          <button type="submit" class="btn ghost" id="lai-sub-btn">Notify me</button>
+        </form>
+        <p class="lai-sub-msg" id="lai-sub-msg" aria-live="polite"></p>
+      </div>
+    </section>
   </section>
 
   <!-- Extensa band -->
@@ -727,6 +786,7 @@ image: /assets/share/localai.jpg
         </div>
         <div class="lai-extensa-actions">
           <a class="btn light" href="https://github.com/dialectmaterial/extensa" target="_blank" rel="noopener">View on GitHub ↗</a>
+          <a class="btn light" href="/work/?ref=localai-extensa">Private call →</a>
           <a class="btn light" href="https://www.instagram.com/objetlila" target="_blank" rel="noopener">Follow @objetlila ↗</a>
         </div>
       </div>
@@ -1259,6 +1319,8 @@ image: /assets/share/localai.jpg
 
     byId("dock-k").textContent = r.tag;
     byId("dock-m").textContent = r.model;
+    var teamBtn = byId("btn-team-setup");
+    if (teamBtn) teamBtn.href = "/work/?ref=localai&hw=" + encodeURIComponent(specText(state));
     if (lastModel !== null && lastModel !== r.model) { flash(byId("out-model")); flash(byId("lai-dock")); }
     lastModel = r.model;
 
@@ -1332,5 +1394,35 @@ image: /assets/share/localai.jpg
   try { fromQuery(); } catch (e) {}
   render();
   placeDock();
+
+  // Hardware-aware local-AI release alerts (stored in EU D1 via inquire.actualspirit.com, not Substack).
+  var subForm = byId("lai-sub-form"), subBtn = byId("lai-sub-btn"), subMsg = byId("lai-sub-msg");
+  if (subForm) {
+    subForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      subMsg.className = "lai-sub-msg";
+      subMsg.textContent = "";
+      var email = subForm.email.value.trim();
+      if (!email) { subMsg.className = "lai-sub-msg is-err"; subMsg.textContent = "Enter an email address."; return; }
+      subBtn.disabled = true; subBtn.textContent = "Saving…";
+      try {
+        var res = await fetch("https://inquire.actualspirit.com/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, hardware: specText(state), website: subForm.website.value, source: "localai" })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.ok) throw new Error(data.error || "Could not save.");
+        subMsg.className = "lai-sub-msg is-ok";
+        subMsg.textContent = "Saved for " + specText(state) + ".";
+        subForm.reset();
+      } catch (err) {
+        subMsg.className = "lai-sub-msg is-err";
+        subMsg.textContent = err.message || "Could not save right now.";
+      } finally {
+        subBtn.disabled = false; subBtn.textContent = "Notify me";
+      }
+    });
+  }
 })();
 </script>
