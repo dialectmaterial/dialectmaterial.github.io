@@ -2,7 +2,7 @@
 layout: localai
 title: Private Local AI Calls
 permalink: /work/
-description: Limited 1-on-1 private calls for founders, teams, and individuals setting up offline open-weight AI on their own hardware.
+description: 1-on-1 setup calls (€90 / 60 min, max 2 slots per week) to get private offline open-weight AI running cleanly on your Mac, laptop, or desktop GPU.
 ---
 <style>
 .wk-hero-wrap { padding-top: clamp(32px, 5vw, 60px); padding-bottom: clamp(40px, 6vw, 68px); }
@@ -12,8 +12,16 @@ description: Limited 1-on-1 private calls for founders, teams, and individuals s
 }
 .wk-copy h1 { font-size: clamp(42px, 5.8vw, 70px); margin: 12px 0 16px; line-height: 1.01; }
 .wk-lede { margin: 0; font-size: 18.5px; line-height: 1.58; color: var(--ink-2); max-width: 34em; }
+.wk-price-row {
+  display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px;
+  margin: 22px 0 0; padding: 12px 16px;
+  background: var(--paper-2); border: 1px solid var(--rule-strong); border-radius: var(--radius);
+  font: 500 14px/1.3 var(--sans); color: var(--ink-2);
+}
+.wk-price-row strong { font: 400 26px/1 var(--display); color: var(--ink); letter-spacing: -0.01em; }
+.wk-price-sep { color: var(--edge); }
 .wk-points {
-  list-style: none; margin: 26px 0 0; padding: 20px 0 0; border-top: 1px solid var(--rule);
+  list-style: none; margin: 22px 0 0; padding: 20px 0 0; border-top: 1px solid var(--rule);
   display: grid; gap: 13px;
 }
 .wk-points li {
@@ -105,30 +113,36 @@ description: Limited 1-on-1 private calls for founders, teams, and individuals s
   <section class="wrap wk-hero-wrap">
     <div class="wk-hero">
       <div class="wk-copy">
-        <p class="kicker">Private Local AI · Limited 1-on-1 Calls</p>
-        <h1 class="display">Set up private AI on your own hardware.</h1>
-        <p class="wk-lede">I open a few paid 1-on-1 slots each week to help founders, teams, and individuals choose the right hardware, open-weight models, and offline stack — with zero data leaving your building.</p>
+        <p class="kicker">Private Local AI · 1-on-1 Setup Calls</p>
+        <h1 class="display">Get private AI running on your machine.</h1>
+        <p class="wk-lede">I open two 1-on-1 slots a week to help you pick the right open-weight models, set up your Mac, laptop, or desktop GPU, and get a fast offline AI workflow running — without spending a weekend fighting configs.</p>
+        <div class="wk-price-row">
+          <strong>€90</strong>
+          <span>60-minute call + written notes</span>
+          <span class="wk-price-sep">·</span>
+          <span>Max 2 slots / week</span>
+        </div>
         <ul class="wk-points">
-          <li><span>01</span><div><strong>Buy the right machine first</strong> — size a Mac Studio, RTX workstation, or office GPU box for your real workload before spending thousands on the wrong specs.</div></li>
-          <li><span>02</span><div><strong>Practical offline stack</strong> — match models, quantizations, and runners (MLX, Ollama, LM Studio, llama.cpp, vLLM, or Extensa) to your chat, PDF, and coding workflows.</div></li>
-          <li><span>03</span><div><strong>Direct, zero-fluff format</strong> — one focused 60-minute session plus a concise written spec and commands afterward. No retainers or agency overhead.</div></li>
+          <li><span>01</span><div><strong>Your actual machine</strong> — MacBook, Mac Studio, Windows/Linux laptop, or desktop GPU. We get the fastest setup that fits your real RAM and VRAM.</div></li>
+          <li><span>02</span><div><strong>Working offline workflow</strong> — live screen-share setup with LM Studio, Ollama, MLX, llama.cpp, Open WebUI, or Extensa for private chat, PDFs, and coding.</div></li>
+          <li><span>03</span><div><strong>Buying advice included</strong> — unsure what Mac or GPU to buy for local AI? We match the specs to your budget so you don’t overspend or hit memory bottlenecks.</div></li>
         </ul>
       </div>
 
       <div class="wk-card" id="inquire">
         <div class="wk-card-head">
-          <p class="label">Request a slot</p>
+          <p class="label">Request a slot · €90 / 60 min</p>
           <h2 class="display">Tell me what you’re setting up</h2>
-          <p>Limited weekly slots · Reply within 1–2 business days</p>
+          <p>Max 2 slots per week · Pay only after we confirm a time</p>
         </div>
         <form class="wk-form" id="inquiry-form" novalidate>
           <input type="text" name="website" class="wk-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="wk-field">
-            <label>Focus</label>
+            <label>What do you need help with?</label>
             <div class="wk-pills" role="group" aria-label="Call focus" id="scope-group">
-              <button type="button" class="wk-pill" data-scope="audit" aria-pressed="true">Hardware &amp; Setup Call (60 min)</button>
-              <button type="button" class="wk-pill" data-scope="deployment" aria-pressed="false">Team / Company Setup</button>
-              <button type="button" class="wk-pill" data-scope="other" aria-pressed="false">Not sure yet</button>
+              <button type="button" class="wk-pill" data-scope="audit" aria-pressed="true">Set up my laptop / Mac</button>
+              <button type="button" class="wk-pill" data-scope="deployment" aria-pressed="false">Choosing hardware to buy</button>
+              <button type="button" class="wk-pill" data-scope="other" aria-pressed="false">Private PDFs / coding setup</button>
             </div>
           </div>
           <div class="wk-row-2">
@@ -138,24 +152,24 @@ description: Limited 1-on-1 private calls for founders, teams, and individuals s
             </div>
             <div class="wk-field">
               <label for="f-email">Email</label>
-              <input id="f-email" name="email" type="email" required placeholder="you@company.com" autocomplete="email">
+              <input id="f-email" name="email" type="email" required placeholder="you@domain.com" autocomplete="email">
             </div>
           </div>
           <div class="wk-row-2">
             <div class="wk-field">
-              <label for="f-org">Role / team size (optional)</label>
-              <input id="f-org" name="org" type="text" placeholder="e.g. Solo founder, or 8-person firm">
+              <label for="f-hw">Your hardware (or budget)</label>
+              <input id="f-hw" name="hardware" type="text" placeholder="e.g. M3 Mac 24 GB, RTX 4070, or €1.5k budget">
             </div>
             <div class="wk-field">
-              <label for="f-hw">Hardware (optional)</label>
-              <input id="f-hw" name="hardware" type="text" placeholder="Mac Studio, RTX, or none yet">
+              <label for="f-org">Solo or small team? (optional)</label>
+              <input id="f-org" name="org" type="text" placeholder="e.g. Just me, or 3-person studio">
             </div>
           </div>
           <div class="wk-field">
             <label for="f-msg">What do you want to run locally?</label>
-            <textarea id="f-msg" name="message" required placeholder="Briefly describe your use case (private PDFs, team chat, coding), hardware budget, and privacy needs."></textarea>
+            <textarea id="f-msg" name="message" required placeholder="What you want to use offline AI for (chat, private PDFs, coding) and where you’re stuck."></textarea>
           </div>
-          <button type="submit" class="btn" id="f-btn">Request a call</button>
+          <button type="submit" class="btn" id="f-btn">Request a €90 call</button>
           <p class="wk-status" id="f-status" aria-live="polite"></p>
         </form>
         <p class="wk-alt">Or write directly: <a href="mailto:dimitricrooijmans@gmail.com">dimitricrooijmans@gmail.com</a> · <a href="https://www.instagram.com/objetlila" target="_blank" rel="noopener">@objetlila</a></p>
@@ -178,8 +192,8 @@ description: Limited 1-on-1 private calls for founders, teams, and individuals s
         <p class="wk-stat-k">MLX, LM Studio, Ollama, llama.cpp, vLLM, and CUDA</p>
       </div>
       <div class="wk-stat">
-        <p class="wk-stat-v">Limited slots</p>
-        <p class="wk-stat-k">A few private calls per week · EU &amp; remote worldwide</p>
+        <p class="wk-stat-v">€90 · 60 min</p>
+        <p class="wk-stat-k">Max 2 slots per week · Pay only after we confirm a fit</p>
       </div>
     </div>
   </section>
@@ -193,20 +207,20 @@ description: Limited 1-on-1 private calls for founders, teams, and individuals s
       <div class="wk-col">
         <p class="wk-col-k">01 · Before we book</p>
         <h3>Quick fit check</h3>
-        <p>Send a short note on what you want to run and any hardware you already own. If the free <a href="/localai/">Hardware Guide</a> already answers your question, I’ll tell you upfront and save you the call.</p>
-        <p class="wk-foot">I reply with available slots and the session fee if it’s a good fit.</p>
+        <p>Send a short note on your machine and goal. If the free <a href="/localai/">Hardware Guide</a> already solves it — or if it’s outside what I work on — I’ll tell you upfront and save you the call.</p>
+        <p class="wk-foot">No payment upfront. You only pay once we agree on a slot.</p>
       </div>
       <div class="wk-col">
         <p class="wk-col-k">02 · 60-minute call</p>
-        <h3>Live architecture &amp; setup</h3>
-        <p>We size the exact machine for your budget and concurrency, pick the strongest open-weight models for your files or code, and walk through getting your offline stack running cleanly.</p>
-        <p class="wk-foot">Screen-share friendly · Works for solo setups and small teams.</p>
+        <h3>Live setup &amp; tuning</h3>
+        <p>We pick the best open-weight models for your RAM and VRAM, install your local runner and chat UI over screen-share, and test real prompts on your own files completely offline.</p>
+        <p class="wk-foot">Mac, Windows, or Linux · Solo setups and small teams.</p>
       </div>
       <div class="wk-col">
         <p class="wk-col-k">03 · After the call</p>
-        <h3>Written spec &amp; commands</h3>
-        <p>Within 24 hours you receive a concise 1-page summary with your exact hardware recommendation, model tags, serving flags, and next steps — yours to keep and hand to your team.</p>
-        <p class="wk-foot">Optional follow-up session later if you want hands-on help installing.</p>
+        <h3>Written notes &amp; commands</h3>
+        <p>After we wrap up, I send a clean summary of your model tags, settings, and exact commands so you never lose the configuration and can update it cleanly later.</p>
+        <p class="wk-foot">One-off €90 session · No retainers, no subscriptions.</p>
       </div>
     </div>
   </section>
@@ -275,7 +289,7 @@ description: Limited 1-on-1 private calls for founders, teams, and individuals s
       status.textContent = err.message || "Could not send. Please email dimitricrooijmans@gmail.com.";
     } finally {
       btn.disabled = false;
-      btn.textContent = "Request a call";
+      btn.textContent = "Request a €90 call";
     }
   });
 })();
