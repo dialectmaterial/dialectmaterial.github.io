@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="last-horizon">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>pyling2.exam — Python for Linguists 2 Trainer</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-title"><span>&gt;_</span> pyling2.exam</div>
+          <div class="brand-sub">5512KECL2Y · Python for Linguists 2 · <strong>Exam: Mon 21 Dec, 12:00 (P.J. Veth 1.01)</strong> · <span id="totalCount"></span></div>
+        </div>
+        <div class="theme-switcher" role="group" aria-label="Theme selector">
+          <button class="theme-btn" data-set-theme="last-horizon">Last Horizon</button>
+          <button class="theme-btn" data-set-theme="catppuccin">Catppuccin</button>
+          <button class="theme-btn" data-set-theme="ml4nlp-light">ML4NLP Light</button>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="quiz">[ Quiz &amp; Drills ]</button>
+        <button class="tab-btn" data-tab="map">[ Visual Map ]</button>
+        <button class="tab-btn" data-tab="plan">[ Study Plan ]</button>
+        <button class="tab-btn" data-tab="ref">[ PDFs &amp; X vs Y ]</button>
+      </nav>
+    </header>
+
+    <main id="view"></main>
+  </div>
+
+  <script src="map-data.js"></script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
