@@ -1,0 +1,111 @@
+---
+layout: default
+title: Inside ALICE
+permalink: /alice/
+description: Explore Leiden University’s ALICE computing cluster, from the physical fleet to one job on one GPU.
+---
+<link rel="stylesheet" href="{{ '/assets/alice/atlas.css' | relative_url }}">
+<script defer src="{{ '/assets/alice/atlas.js' | relative_url }}"></script>
+
+<main id="alice-atlas" class="alice">
+  <div class="wrap">
+    <header class="alice-intro">
+      <p class="kicker">Field notes · Systems architecture</p>
+      <h1 class="display">Inside <em>ALICE</em></h1>
+      <p class="alice-lede">How does a script on your desktop reach a GPU at Leiden University? Explore the 68 compute nodes that make up ALICE, then follow one job from submission to its last saved result.</p>
+      <div class="alice-toolbar">
+        <span>Architecture snapshot · December 2026</span>
+        <button type="button" class="alice-btn" id="toggle-anim" aria-pressed="false">Pause Flow</button>
+        <button type="button" class="alice-btn alice-btn-primary" id="download-svg">Download Current Sheet SVG</button>
+      </div>
+    </header>
+
+    <div class="alice-hero">
+      {% include alice/hero.html %}
+    </div>
+
+    <nav class="alice-scale-nav" role="tablist" aria-label="Architecture views">
+      {% assign views = 'macro fleet lifecycle node' | split: ' ' %}
+      {% assign names = 'System Fleet Job Node' | split: ' ' %}
+      {% assign notes = 'Access and storage|Machines and queues|Six stages|Inside one machine' | split: '|' %}
+      {% for view in views %}
+      <button type="button" class="tab-btn" role="tab" id="tab-{{ view }}" data-tab="{{ view }}"
+              aria-controls="view-{{ view }}" aria-selected="{{ forloop.first }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+        <span class="tab-num">0{{ forloop.index }}</span>
+        <span class="tab-name">{{ names[forloop.index0] }}</span>
+        <small>{{ notes[forloop.index0] }}</small>
+      </button>
+      {% endfor %}
+    </nav>
+
+    <div class="alice-workspace">
+      <div class="alice-stage">
+        <div id="subcontrols" class="alice-subcontrols">
+          <div data-controls="macro">
+            <button type="button" class="alice-btn macro-btn" data-mode="all" aria-pressed="true">All</button>
+            <button type="button" class="alice-btn macro-btn" data-mode="compute" aria-pressed="false">Compute path</button>
+            <button type="button" class="alice-btn macro-btn" data-mode="storage" aria-pressed="false">Storage fabric</button>
+          </div>
+          <div data-controls="fleet" hidden>
+            {% assign queues = 'all gpu-short cpu-short interactive testing' | split: ' ' %}
+            {% for queue in queues %}
+            <button type="button" class="alice-btn q-btn" data-q="{{ queue }}" aria-pressed="{{ forloop.first }}">{% if forloop.first %}All{% else %}{{ queue }}{% endif %}</button>
+            {% endfor %}
+            <span id="queue-label" role="status">68 physical nodes</span>
+          </div>
+          <div data-controls="lifecycle" hidden>
+            <button type="button" class="alice-btn" id="step-prev">← Previous</button>
+            <button type="button" class="alice-btn" id="step-next">Next →</button>
+            <button type="button" class="alice-btn" id="step-play" aria-pressed="false">Auto-Play Trace</button>
+            <span id="step-label" role="status"></span>
+            <small>Illustrative job trace · 1 A100 · 16 CPUs · 64 GB · 4 h</small>
+          </div>
+          <div data-controls="node" hidden>
+            <button type="button" class="alice-btn nc-btn" data-nc="alice" aria-pressed="true">ALICE node</button>
+            <button type="button" class="alice-btn nc-btn" data-nc="electra" aria-pressed="false">Electra workstation</button>
+          </div>
+        </div>
+        <div class="view-pane" id="view-macro" role="tabpanel" aria-labelledby="tab-macro">
+          <div class="alice-svg-scroll">{% include alice/macro.html %}</div>
+        </div>
+        <div class="view-pane" id="view-fleet" role="tabpanel" aria-labelledby="tab-fleet" hidden>
+          <div class="alice-svg-scroll">{% include alice/fleet.html %}</div>
+        </div>
+        <div class="view-pane" id="view-lifecycle" role="tabpanel" aria-labelledby="tab-lifecycle" hidden>
+          <div class="alice-svg-scroll">{% include alice/lifecycle.html %}</div>
+        </div>
+        <div class="view-pane" id="view-node" role="tabpanel" aria-labelledby="tab-node" hidden>
+          <div class="alice-svg-scroll">{% include alice/node.html %}</div>
+        </div>
+      </div>
+      <aside class="alice-inspector" aria-labelledby="insp-title">
+        <span class="kicker" id="insp-badge"></span>
+        <h2 id="insp-title" aria-live="polite"></h2>
+        <p id="insp-desc"></p>
+        <dl id="insp-specs" class="alice-spec-list"></dl>
+        <p id="insp-tip"></p>
+      </aside>
+    </div>
+
+    <section class="alice-ledger" aria-labelledby="ledger-title">
+      <h2 id="ledger-title">From desktop to cluster</h2>
+      <div class="alice-svg-scroll">
+        <table>
+          <thead><tr><th scope="col">Dimension</th><th scope="col">Electra · Example workstation</th><th scope="col">ALICE · Leiden University</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Operating system</th><td>Arch Linux with Omarchy. You choose when to update.</td><td>Administrators maintain a common RHEL 9.8 base.</td></tr>
+            <tr><th scope="row">Installing software</th><td>Install system packages with <code>pacman</code> or create a project environment.</td><td>Load modules, use a virtual environment or run an Apptainer image.</td></tr>
+            <tr><th scope="row">Running code</th><td>Start a process directly in your terminal.</td><td>Request resources through Slurm with <code>sbatch</code> or <code>srun</code>.</td></tr>
+            <tr><th scope="row">Storage</th><td>One local 2 TB NVMe drive.</td><td>Shared home over NFS, parallel scratch on <code>/data1</code> and temporary node storage on <code>/scratchdata</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <footer class="alice-colophon">
+      <h2>How to read the snapshot</h2>
+      <p>Each machine counts once, even when several Slurm queues can use it. The census covers 5,328 compute cores. We count 88 whole GPUs separately from 28 Multi-Instance GPU (MIG) slices. Login machines sit outside these totals.</p>
+      <p>The job follows an example allocation. See <a href="https://slurm.schedmd.com/gres.html">Slurm’s GPU documentation</a> for how device numbers can change inside a job.</p>
+      <p>Unofficial independent visualization. Not affiliated with Leiden University or the ALICE team. Derived from user-side cluster inspection (<code>sinfo</code>, <code>scontrol</code>, filesystem mounts)&#59; allocations and policies may change.</p>
+    </footer>
+  </div>
+</main>

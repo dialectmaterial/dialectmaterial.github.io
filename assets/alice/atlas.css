@@ -1,0 +1,584 @@
+/* ==========================================================================
+   actualspirit.com/alice: "Inside ALICE" architecture atlas
+   Scoped to .alice; builds on the site tokens in assets/style.css.
+   Drawing styles that must survive SVG export live inside each SVG's own
+   <style>; this file holds tokens, page layout and interaction states.
+   ========================================================================== */
+
+/* ---------- tokens ---------- */
+.alice {
+  /* semantic roles (plain hex so the SVG export can resolve them) */
+  --r-access: #55308a;  --r-access-t10: #e3dddd;  --r-access-t22: #d0c6d2;
+  --r-control: #16141b; --r-control-t10: #dddad2; --r-control-t22: #c2c0b9;
+  --r-compute: #8c5a12; --r-compute-t10: #e9e1d1; --r-compute-t22: #dccfb7;
+  --r-fabric: #2f6b62;  --r-fabric-t10: #dfe3d9;  --r-fabric-t22: #c8d3c9;
+  --r-root: #8a2f3a;    --r-root-t10: #e9ddd5;    --r-root-t22: #dcc6c0;
+  --r-quiet: #6b675a;   --r-quiet-t10: #e5e2d8;   --r-quiet-t22: #d5d2c7;
+
+  /* aliases for the base atlas token names */
+  --background: var(--paper);
+  --card: var(--paper);
+  --foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --border: var(--rule);
+  --card-border: var(--rule);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --chart-1: var(--r-access);
+  --chart-2: var(--r-fabric);
+  --chart-3: var(--r-control);
+  --chart-4: var(--r-compute);
+  --chart-5: var(--r-quiet);
+  --chart-6: var(--r-compute);
+  --success: var(--r-fabric);
+  --warning: var(--r-compute);
+  --error: var(--r-root);
+
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --alice-ease: cubic-bezier(.4, 0, .2, 1);
+
+  display: block;
+  color: var(--ink);
+  padding-bottom: clamp(48px, 8vw, 96px);
+}
+.alice > .wrap {
+  max-width: 1320px;
+}
+
+:root[data-theme="dark"] .alice {
+  --r-access: #bfa3ec;  --r-access-t10: #27222f;  --r-access-t22: #3b3348;
+  --r-control: #ece7db; --r-control-t10: #2b292d; --r-control-t22: #454244;
+  --r-compute: #e0b765; --r-compute-t10: #2a2422; --r-compute-t22: #42382a;
+  --r-fabric: #7fc4b4;  --r-fabric-t10: #202629;  --r-fabric-t22: #2d3b3c;
+  --r-root: #e48a94;    --r-root-t10: #2b2026;    --r-root-t22: #432e35;
+  --r-quiet: #9891a3;   --r-quiet-t10: #232028;   --r-quiet-t22: #333038;
+}
+
+.alice [hidden] { display: none !important; }
+
+.alice *, .alice *::before, .alice *::after { box-sizing: border-box; }
+
+/* ---------- intro ---------- */
+.alice .alice-intro {
+  padding-top: clamp(36px, 6vw, 72px);
+  padding-bottom: clamp(20px, 3vw, 32px);
+}
+.alice .alice-intro .kicker { margin: 0 0 14px; }
+.alice .alice-intro .display {
+  font-size: clamp(44px, 7.2vw, 88px);
+}
+.alice .alice-intro .display em { font-style: italic; color: var(--accent); }
+.alice .alice-lede {
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 62ch;
+  margin: 18px 0 0;
+}
+.alice .alice-toolbar,
+.alice .alice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ---------- buttons ---------- */
+.alice .alice-btn,
+.alice .alice-subcontrols button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1.2 var(--sans);
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.alice .alice-btn:hover,
+.alice .alice-subcontrols button:hover { border-color: var(--ink); }
+.alice .alice-btn:focus-visible,
+.alice .alice-subcontrols button:focus-visible,
+.alice .tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.alice .alice-btn-primary,
+.alice .alice-subcontrols button.is-active,
+.alice .alice-subcontrols button[aria-pressed="true"],
+.alice .alice-subcontrols button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.alice .alice-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.alice #toggle-anim[aria-pressed="true"] { border-style: dashed; }
+
+/* ---------- hero: dot census ---------- */
+.alice .alice-hero {
+  margin: clamp(8px, 2vw, 20px) 0 clamp(28px, 4vw, 48px);
+}
+.alice .alice-census { margin: 0; }
+.alice .alice-hero-caption {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  min-height: 3.2em;
+  font-family: var(--serif);
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 80ch;
+}
+.alice .alice-hero-caption strong { font-weight: 600; color: var(--ink); }
+
+.alice .hero-cluster { cursor: pointer; outline: none; transition: opacity .2s ease; }
+.alice .hero-cluster .node-frame {
+  stroke: transparent;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  transition: stroke .15s ease;
+}
+.alice .hero-cluster:hover .node-frame,
+.alice .hero-cluster:focus-visible .node-frame { stroke: var(--accent); }
+.alice .alice-census:has(.hero-cluster:hover) .hero-cluster:not(:hover),
+.alice .alice-census:has(.hero-cluster:focus-visible) .hero-cluster:not(:focus-visible) { opacity: .32; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .alice .hero-cluster {
+    animation: alice-census-in .7s var(--alice-ease) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+@keyframes alice-census-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- scale-strip navigation ---------- */
+.alice .alice-scale-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+  margin: 0 0 14px;
+}
+.alice .tab-btn {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px 14px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  font: 600 12px/1.3 var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease;
+}
+.alice .tab-btn:first-child { border-left: 0; }
+.alice .tab-btn::after {
+  content: "";
+  position: absolute;
+  left: 14px; right: 14px; bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s var(--alice-ease);
+}
+.alice .tab-btn:hover { color: var(--ink); }
+.alice .tab-btn[aria-selected="true"] { color: var(--ink); }
+.alice .tab-btn[aria-selected="true"]::after { transform: scaleX(1); }
+.alice .tab-btn .tab-num,
+.alice .tab-btn .num {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+}
+.alice .tab-btn .tab-desc,
+.alice .tab-btn small {
+  font: 400 13px/1.35 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+/* ---------- workspace ---------- */
+.alice .alice-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: clamp(20px, 2.5vw, 32px);
+  align-items: start;
+}
+.alice .alice-stage { min-width: 0; }
+
+.alice .alice-subcontrols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 48px;
+  padding: 8px 0 10px;
+  font: 400 13px/1.4 var(--sans);
+  color: var(--muted);
+}
+.alice .alice-subcontrols code,
+.alice .alice-subcontrols .mono,
+.alice #step-label { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+
+.alice .view-pane { margin: 0; }
+
+.alice .alice-svg-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  /* scroll shadows: show only when there is more to see */
+  background:
+    linear-gradient(to right, var(--paper) 30%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 30%, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(22, 20, 27, .16), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(22, 20, 27, .16), transparent) right / 12px 100% no-repeat scroll;
+}
+:root[data-theme="dark"] .alice .alice-svg-scroll {
+  background:
+    linear-gradient(to right, var(--paper) 30%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 30%, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, .55), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, .55), transparent) right / 12px 100% no-repeat scroll;
+}
+.alice .alice-svg-scroll > svg,
+.alice .alice-svg {
+  display: block;
+  width: 100%;
+  min-width: 740px;
+  height: auto;
+  overflow: visible;
+}
+@media (min-width: 900px) {
+  .alice .alice-svg-scroll > svg,
+  .alice .alice-svg {
+    min-width: 0;
+  }
+}
+
+/* ---------- inspector (marginalia) ---------- */
+.alice .alice-inspector {
+  position: sticky;
+  top: 88px;
+  padding: 4px 0 4px 22px;
+  border-left: 1px solid var(--rule);
+  font-family: var(--serif);
+}
+.alice #insp-badge {
+  display: block;
+  margin: 0 0 10px;
+  font: 600 12px/1.3 var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.alice #insp-title {
+  margin: 0 0 12px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.08;
+  letter-spacing: -.005em;
+  color: var(--ink);
+}
+.alice #insp-desc {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.alice .alice-spec-list {
+  margin: 0 0 18px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--rule);
+  font: 400 13px/1.45 var(--sans);
+}
+/* works for <dt>/<dd> pairs or for rows wrapping them */
+.alice .alice-spec-list > div,
+.alice .alice-spec-list .spec-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 0;
+}
+.alice .alice-spec-list dt {
+  flex: 0 0 auto;
+  max-width: 50%;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.alice .alice-spec-list > div > dd,
+.alice .alice-spec-list .spec-row > dd {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  text-align: right;
+  color: var(--ink);
+}
+.alice .alice-spec-list > div > dd::before,
+.alice .alice-spec-list .spec-row > dd::before {
+  content: "";
+  flex: 1 1 12px;
+  min-width: 12px;
+  border-bottom: 1px dotted var(--edge);
+  transform: translateY(-4px);
+}
+/* bare <dt>/<dd> siblings without wrapper rows */
+.alice .alice-spec-list:not(:has(> div)) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+}
+.alice .alice-spec-list:not(:has(> div)) dd { margin: 0; text-align: right; color: var(--ink); }
+
+.alice #insp-tip,
+.alice .alice-insp-tip {
+  margin: 0;
+  padding: 12px 0 0 14px;
+  border-left: 2px solid var(--accent);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.alice .alice-insp-tip-label,
+.alice #insp-tip-wrap > .label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 17px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+}
+
+/* ---------- SVG interaction states ---------- */
+.alice .clickable-node { cursor: pointer; outline: none; transition: opacity .25s ease; }
+.alice .clickable-node .node-frame {
+  stroke: transparent;
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+  transition: stroke .15s ease, stroke-width .15s ease;
+  pointer-events: none;
+}
+.alice .clickable-node:hover .node-frame { stroke: var(--muted); }
+.alice .clickable-node:focus-visible .node-frame { stroke: var(--accent); stroke-dasharray: none; }
+.alice .clickable-node.node-selected .node-frame {
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-dasharray: none;
+}
+.alice .dimmed { opacity: .26; }
+.alice .clickable-node.dimmed:hover { opacity: .6; }
+
+/* Sheet I flows: a slow single pulse, not marching ants */
+@media (prefers-reduced-motion: no-preference) {
+  .alice .flow { animation: alice-pulse 2.4s linear infinite; }
+}
+@keyframes alice-pulse { to { stroke-dashoffset: -24; } }
+.flow-paused .alice .flow,
+.alice.flow-paused .flow,
+.alice .flow-paused .flow { animation-play-state: paused; }
+.alice .macro-edge,
+.alice .macro-group,
+.alice .macro-node { transition: opacity .25s ease; }
+
+/* Sheet II territories */
+.alice .hull {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+.alice .hull.is-active { opacity: 1; }
+.alice .fleet-node { transition: opacity .25s ease; }
+.alice .fleet-node.dimmed { opacity: .22; }
+.alice .fleet-card.dimmed .fleet-node { opacity: 1; }
+.alice .fleet-card.dimmed { opacity: .3; }
+
+/* Sheet III: metro line + ticket */
+.alice #lifecycle-progress { transition: stroke-dashoffset .9s var(--alice-ease); }
+.alice #lifecycle-bar { transition: width .9s var(--alice-ease); }
+.alice .stage-node .station { transition: fill .2s ease, stroke .2s ease; }
+.alice #svg-lifecycle .stage-node.node-selected .node-frame { stroke: transparent; }
+.alice #svg-lifecycle .stage-node:hover .node-frame { stroke: var(--rule); }
+.alice #svg-lifecycle .stage-node.is-active .station,
+.alice #svg-lifecycle .stage-node.node-selected .station {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.alice #svg-lifecycle .stage-node.is-active .tn,
+.alice #svg-lifecycle .stage-node.node-selected .tn {
+  fill: var(--accent-ink);
+}
+.alice #svg-lifecycle .stage-node:not(.dimmed) .station { stroke: var(--accent); }
+.alice .stage-node.dimmed { opacity: .38; }
+.alice #job-ticket .tk-card,
+.alice #job-ticket .tk-hole,
+.alice #job-ticket .tk-tick { transition: fill .25s ease, opacity .25s ease; }
+
+/* Sheet IV: Electra compare morph. Layer 3 vanishes, 4 and 5 drop into its place */
+.alice #svg-node .iso-plate,
+.alice #svg-node .node-callout,
+.alice #svg-node .die {
+  transition: transform .6s var(--alice-ease), opacity .45s ease;
+}
+.alice #svg-node.compare-workstation #plate-3,
+.alice #svg-node.compare-workstation #callout-3 {
+  opacity: 0;
+  pointer-events: none;
+}
+.alice #svg-node.compare-workstation #plate-4,
+.alice #svg-node.compare-workstation #callout-4,
+.alice #svg-node.compare-workstation #plate-5,
+.alice #svg-node.compare-workstation #callout-5 {
+  transform: translateY(62px);
+}
+.alice #svg-node.compare-workstation .die-extra { opacity: .12; }
+
+@media (prefers-reduced-motion: reduce) {
+  .alice *, .alice *::before, .alice *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* ---------- comparison ledger ---------- */
+.alice .alice-ledger {
+  margin-top: clamp(48px, 7vw, 88px);
+}
+.alice .alice-ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.alice .alice-ledger caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: 12px;
+  font-family: var(--display);
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.1;
+}
+.alice .alice-ledger th {
+  font: 600 12px/1.3 var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 12px 16px 10px 0;
+  vertical-align: bottom;
+}
+.alice .alice-ledger td {
+  padding: 12px 16px 12px 0;
+  border-top: 1px solid var(--rule);
+  vertical-align: top;
+  color: var(--ink-2);
+}
+.alice .alice-ledger td:first-child,
+.alice .alice-ledger th[scope="row"] {
+  font: 600 12px/1.5 var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.alice .alice-ledger code {
+  font-family: var(--mono);
+  font-size: .86em;
+  color: var(--ink);
+}
+
+/* ---------- colophon ---------- */
+.alice .alice-colophon {
+  margin-top: clamp(40px, 6vw, 72px);
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 72ch;
+}
+.alice .alice-colophon h2,
+.alice .alice-colophon .kicker {
+  margin: 0 0 8px;
+  font: 600 12px/1.3 var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.alice .alice-colophon code { font-family: var(--mono); font-size: .88em; color: var(--ink-2); }
+.alice .alice-colophon em { color: var(--ink-2); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 979px) {
+  .alice .alice-workspace { grid-template-columns: minmax(0, 1fr); }
+  .alice .alice-inspector {
+    position: static;
+    padding: 18px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+}
+@media (max-width: 720px) {
+  .alice .alice-scale-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alice .tab-btn:nth-child(3) { border-left: 0; }
+  .alice .tab-btn:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  .alice .tab-btn .tab-desc,
+  .alice .tab-btn small { display: none; }
+  .alice .alice-ledger table,
+  .alice .alice-ledger thead,
+  .alice .alice-ledger tbody,
+  .alice .alice-ledger tr,
+  .alice .alice-ledger td,
+  .alice .alice-ledger th { display: block; }
+  .alice .alice-ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .alice .alice-ledger tr { padding: 12px 0; border-top: 1px solid var(--rule); }
+  .alice .alice-ledger td { border-top: 0; padding: 3px 0; }
+  .alice .alice-ledger td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font: 600 12px/1.4 var(--sans);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+@media print {
+  .alice .alice-svg-scroll { overflow: visible; background: none; }
+  .alice .alice-svg-scroll > svg { min-width: 0; }
+  .alice .alice-inspector { position: static; }
+}
