@@ -149,7 +149,7 @@
   }
   function loadTesseract() { if (frame && tpl) frame.srcdoc = tesseractSrc(); }
   if (codeEl && tpl) codeEl.textContent = tesseractSrc();
-  loadTesseract();
+  if (frame && !frame.hasAttribute('srcdoc')) loadTesseract(); // static srcdoc already in markup when available
   if (reloadBtn) reloadBtn.addEventListener('click', loadTesseract);
 
   /* ---------- theme awareness ---------- */
