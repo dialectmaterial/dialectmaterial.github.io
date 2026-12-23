@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HELIUM // SWARM OVERPRESSURE TELEMETRY</title>
+  <meta name="description" content="An absurd, real-time visual representation of swarmic agent consensus, rogue forks, and vapor-brutalist telemetry on actualspirit.com/helium.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🎈</text></svg>">
+  <link rel="stylesheet" href="./helium.css">
+</head>
+<body class="helium-body">
+  <canvas id="swarm-canvas" aria-label="Interactive live swarmic agent canvas"></canvas>
+
+  <div class="crt-scanlines" aria-hidden="true"></div>
+  <div class="crt-sweep" aria-hidden="true"></div>
+  <div class="crt-vignette" aria-hidden="true"></div>
+
+  <div class="hud-shell">
+    <div class="marquee-shell" aria-label="Swarm broadcast ticker">
+      <span class="marquee-tag">LIVE</span>
+      <div class="marquee-viewport">
+        <div id="marquee-line" class="marquee-line">
+          PRESSURE NOMINAL-ISH // CONSENSUS ACHIEVED BY ACCIDENT // DO NOT FEED THE BOIDS // HELIUM TANK AT 900% VIBES //
+        </div>
+      </div>
+    </div>
+
+    <header class="hud-header">
+      <div class="hud-brand">
+        <a href="/" class="home-link" title="Back to actualspirit.com">&larr; home</a>
+        <div class="brand-lockup">
+          <h1 class="brand-title">
+            <span class="glyph-spin" aria-hidden="true">&#x269B;</span>
+            <span>HELIUM</span>
+            <span class="brand-sub">// SWARM</span>
+          </h1>
+          <span class="status-badge">
+            <span class="beacon" aria-hidden="true"></span>
+            <span class="status-text">UNSUPERVISED</span>
+          </span>
+        </div>
+      </div>
+
+      <section id="metrics-bar" class="metrics-bar" aria-label="Live swarm telemetry metrics">
+        <div class="metric-chip">
+          <span class="metric-label">STATUS</span>
+          <span class="metric-value">INFLATING</span>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-label">PSI</span>
+          <span class="metric-value">420.7</span>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-label">VIBES</span>
+          <span class="metric-value">CRITICAL</span>
+        </div>
+      </section>
+    </header>
+
+    <div class="floating-stickers" aria-hidden="true">
+      <span class="sticker sticker-a">NO ADULTS ON SHIFT</span>
+      <span class="sticker sticker-b">99.9% HALLUCINATED</span>
+    </div>
+
+    <footer class="hud-lower">
+      <aside class="hud-panel panel-roster" aria-label="Active swarm agent roster">
+        <div class="panel-head">
+          <span class="panel-title">&#x25C8; AGENT ROSTER</span>
+          <span class="panel-tag">HOT</span>
+        </div>
+        <div id="agent-roster" class="agent-roster">
+          <div class="roster-placeholder">SUMMONING SWARM...</div>
+        </div>
+      </aside>
+
+      <div class="control-dock" role="toolbar" aria-label="Swarm chaos controls">
+        <button id="panic-btn" type="button" class="ctrl-btn btn-panic">
+          <span class="btn-icon" aria-hidden="true">&#x2622;</span>
+          <span class="btn-label">PANIC</span>
+        </button>
+        <button id="spawn-btn" type="button" class="ctrl-btn btn-spawn">
+          <span class="btn-icon" aria-hidden="true">+10</span>
+          <span class="btn-label">SPAWN</span>
+        </button>
+        <button id="freeze-btn" type="button" class="ctrl-btn btn-freeze" aria-pressed="false">
+          <span class="btn-icon" aria-hidden="true">&#x2744;</span>
+          <span class="btn-label">FREEZE</span>
+        </button>
+        <div class="dock-hint" aria-hidden="true">MOVE CURSOR TO BEND GRAVITY</div>
+      </div>
+
+      <aside class="hud-panel panel-log" aria-label="Consensus ticker log">
+        <div class="panel-head">
+          <span class="panel-title">&#x25B8; CONSENSUS LOG</span>
+          <span class="panel-tag tag-cyan">TAIL -F</span>
+        </div>
+        <div id="swarm-log" class="swarm-log" aria-live="polite">
+          <div class="log-placeholder">[BOOT] inflating vapor-brutalist telemetry...</div>
+        </div>
+      </aside>
+    </footer>
+  </div>
+
+  <script src="./swarm-data.js"></script>
+  <script src="./swarm-chaos.js"></script>
+  <script>
+    (function () {
+      var booted = false;
+      function bootHelium() {
+        if (booted) return;
+        booted = true;
+
+        var canvas = document.getElementById('swarm-canvas');
+        var hooks = {
+          logEl: document.getElementById('swarm-log'),
+          rosterEl: document.getElementById('agent-roster'),
+          metricsEl: document.getElementById('metrics-bar'),
+          marqueeEl: document.getElementById('marquee-line'),
+          panicBtn: document.getElementById('panic-btn'),
+          spawnBtn: document.getElementById('spawn-btn'),
+          freezeBtn: document.getElementById('freeze-btn')
+        };
+
+        if (window.HeliumChaos && typeof window.HeliumChaos.init === 'function') {
+          window.HeliumChaos.init(canvas, hooks);
+        }
+
+        if (hooks.panicBtn) {
+          hooks.panicBtn.addEventListener('click', function () {
+            document.body.classList.remove('is-panic-pulse');
+            void document.body.offsetWidth;
+            document.body.classList.add('is-panic-pulse');
+            window.setTimeout(function () {
+              document.body.classList.remove('is-panic-pulse');
+            }, 1800);
+          });
+        }
+
+        if (hooks.freezeBtn) {
+          hooks.freezeBtn.addEventListener('click', function () {
+            var frozen = document.body.classList.toggle('is-frozen');
+            hooks.freezeBtn.setAttribute('aria-pressed', frozen ? 'true' : 'false');
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootHelium, { once: true });
+      } else {
+        bootHelium();
+      }
+    })();
+  </script>
+
+  <!-- Optional Orca armada bonus widgets (silently ignored when absent) -->
+  <script src="./orca-sol.js" onerror="this.remove()"></script>
+  <script src="./orca-sonnet.js" onerror="this.remove()"></script>
+  <script src="./orca-mistral.js" onerror="this.remove()"></script>
+</body>
+</html>
