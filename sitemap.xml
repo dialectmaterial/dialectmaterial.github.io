@@ -15,6 +15,9 @@ permalink: /sitemap.xml
   <url>
     <loc>{{ site.url }}/talks/</loc>
   </url>
+  <url>
+    <loc>{{ site.url }}/qwen4/</loc>
+  </url>
   {%- for t in site.data.topics %}
   <url>
     <loc>{{ site.url }}/topics/{{ t.slug }}/</loc>
