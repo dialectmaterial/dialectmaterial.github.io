@@ -1,0 +1,363 @@
+---
+layout: default
+title: Local First — Micro-Game
+permalink: /play/
+sitemap: false
+---
+
+<meta name="robots" content="noindex, nofollow">
+
+<style>
+  .lf-wrap { max-width: 520px; margin: 0 auto; padding: 1.5rem 1rem 3rem; font-family: var(--sans, system-ui, sans-serif); color: var(--ink, #1a1a1a); }
+  .lf-wrap h1 { font-family: var(--display, Georgia, serif); font-size: 1.6rem; letter-spacing: -0.01em; margin: 0 0 0.25rem; }
+  .lf-wrap p.lf-sub { color: var(--muted, #666); font-size: 0.85rem; margin: 0 0 1rem; border-bottom: 1px solid var(--rule, #ddd); padding-bottom: 0.75rem; }
+  .lf-stage { position: relative; width: 100%; max-width: 480px; margin: 0 auto; }
+  .lf-stage canvas { display: block; width: 100%; height: auto; border: 1px solid var(--rule, #ddd); border-radius: 6px; background: var(--paper, #fff); touch-action: none; cursor: crosshair; }
+  .lf-colophon { max-width: 480px; margin: 0.6rem auto 0; font-size: 0.72rem; color: var(--muted, #888); }
+</style>
+
+<div class="lf-wrap">
+  <h1>Local First</h1>
+  <p class="lf-sub">Dodge the metered cloud. Collect the tokens. Run it all on your own metal.</p>
+  <div class="lf-stage">
+    <canvas id="lf-canvas" width="480" height="520" aria-label="Local First micro-game"></canvas>
+  </div>
+  <p class="lf-colophon">Built in one pass by Qwen4-35B-A3B running locally on an RTX 5090.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var canvas = document.getElementById('lf-canvas');
+  var ctx = canvas.getContext('2d');
+  var W = 480, H = 520;
+
+  function fitDPR() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  fitDPR();
+  window.addEventListener('resize', fitDPR);
+
+  function css(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+    return (v && v.trim()) || fallback;
+  }
+  function palette() {
+    return {
+      paper: css('--paper', '#fafaf7'),
+      paper2: css('--paper-2', '#f0efe9'),
+      ink: css('--ink', '#1c1c1c'),
+      muted: css('--muted', '#777'),
+      rule: css('--rule', '#d8d6cf'),
+      accent: css('--accent', '#6b4fd8'),
+      sans: css('--sans', 'system-ui, sans-serif'),
+      display: css('--display', 'Georgia, serif')
+    };
+  }
+  var P = palette();
+  window.addEventListener('resize', function () { P = palette(); });
+
+  var HAZARDS = [
+    { label: '429', w: 54, h: 26 },
+    { label: 'API $$', w: 66, h: 26 },
+    { label: 'LAG', w: 50, h: 26 },
+    { label: 'TOS', w: 48, h: 26 }
+  ];
+
+  var state = 'menu'; // menu | play | over
+  var ship, hazards, orbs, particles, score, best, combo, comboTimer, elapsed, spawnT, orbT, shake, flash;
+  best = parseInt(localStorage.getItem('lf-best') || '0', 10) || 0;
+
+  function reset() {
+    ship = { x: W / 2, y: H - 46, w: 44, h: 22, target: W / 2 };
+    hazards = []; orbs = []; particles = [];
+    score = 0; combo = 1; comboTimer = 0; elapsed = 0;
+    spawnT = 0.9; orbT = 1.4; shake = 0; flash = 0;
+  }
+  reset();
+
+  function start() { reset(); state = 'play'; }
+
+  function burst(x, y, color, n, speed) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, s = speed * (0.4 + Math.random() * 0.8);
+      particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.5 + Math.random() * 0.35, t: 0, r: 1.5 + Math.random() * 2, c: color });
+    }
+  }
+
+  function gameOver() {
+    state = 'over';
+    burst(ship.x, ship.y, P.ink, 26, 220);
+    burst(ship.x, ship.y, css('--accent', '#6b4fd8'), 14, 160);
+    shake = 10; flash = 1;
+    var s = Math.floor(score);
+    if (s > best) { best = s; localStorage.setItem('lf-best', String(best)); }
+  }
+
+  // --- Input ---
+  var keys = {};
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowLeft', 'ArrowRight', ' ', 'a', 'd', 'A', 'D'].indexOf(e.key) !== -1) e.preventDefault();
+    keys[e.key.toLowerCase()] = true;
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (state === 'menu' || state === 'over') start();
+    }
+  });
+  document.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+
+  function canvasX(clientX) {
+    var r = canvas.getBoundingClientRect();
+    return (clientX - r.left) / r.width * W;
+  }
+  var dragging = false;
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (state !== 'play') { start(); return; }
+    dragging = true;
+    ship.target = canvasX(e.clientX);
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (state !== 'play') return;
+    if (dragging || e.pointerType === 'mouse') ship.target = canvasX(e.clientX);
+  });
+  canvas.addEventListener('pointerup', function () { dragging = false; });
+  canvas.addEventListener('pointercancel', function () { dragging = false; });
+
+  // --- Update ---
+  function update(dt) {
+    if (state !== 'play') {
+      // keep particles alive on overlays
+      updateParticles(dt);
+      if (shake > 0) shake = Math.max(0, shake - dt * 30);
+      if (flash > 0) flash = Math.max(0, flash - dt * 3);
+      return;
+    }
+    elapsed += dt;
+    score += dt * 5; // survival ticks
+
+    var ramp = Math.min(1, elapsed / 60); // 0..1 over a minute
+    var fallSpeed = 150 + ramp * 240;
+
+    // ship movement
+    var kb = 0;
+    if (keys['arrowleft'] || keys['a']) kb -= 1;
+    if (keys['arrowright'] || keys['d']) kb += 1;
+    if (kb !== 0) ship.target = ship.x + kb * 400;
+    ship.target = Math.max(ship.w / 2 + 4, Math.min(W - ship.w / 2 - 4, ship.target));
+    ship.x += (ship.target - ship.x) * Math.min(1, dt * 14);
+
+    // combo decay
+    if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) combo = 1; }
+
+    // spawn hazards
+    spawnT -= dt;
+    if (spawnT <= 0) {
+      var h = HAZARDS[(Math.random() * HAZARDS.length) | 0];
+      hazards.push({ x: 20 + Math.random() * (W - 40), y: -30, w: h.w, h: h.h, label: h.label, vy: fallSpeed * (0.85 + Math.random() * 0.4), rot: (Math.random() - 0.5) * 0.12 });
+      spawnT = Math.max(0.28, 0.95 - ramp * 0.6) * (0.7 + Math.random() * 0.6);
+    }
+    // spawn orbs
+    orbT -= dt;
+    if (orbT <= 0) {
+      orbs.push({ x: 24 + Math.random() * (W - 48), y: -20, r: 11, vy: fallSpeed * (0.7 + Math.random() * 0.3), wob: Math.random() * Math.PI * 2 });
+      orbT = 1.6 + Math.random() * 1.6;
+    }
+
+    var i, o;
+    for (i = hazards.length - 1; i >= 0; i--) {
+      o = hazards[i];
+      o.y += o.vy * dt;
+      if (o.y > H + 40) { hazards.splice(i, 1); continue; }
+      if (Math.abs(o.x - ship.x) < (o.w + ship.w) / 2 - 6 && Math.abs(o.y - ship.y) < (o.h + ship.h) / 2 - 4) {
+        gameOver(); return;
+      }
+    }
+    for (i = orbs.length - 1; i >= 0; i--) {
+      o = orbs[i];
+      o.wob += dt * 4;
+      o.y += o.vy * dt;
+      o.x += Math.sin(o.wob) * 22 * dt;
+      if (o.y > H + 30) { orbs.splice(i, 1); continue; }
+      var dx = o.x - ship.x, dy = o.y - ship.y;
+      if (dx * dx + dy * dy < (o.r + ship.w / 2) * (o.r + ship.w / 2)) {
+        score += 10 * combo;
+        combo = Math.min(9, combo + 1);
+        comboTimer = 3;
+        burst(o.x, o.y, P.accent, 16, 170);
+        orbs.splice(i, 1);
+      }
+    }
+    updateParticles(dt);
+    if (shake > 0) shake = Math.max(0, shake - dt * 30);
+  }
+
+  function updateParticles(dt) {
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.t += dt;
+      if (p.t >= p.life) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vy += 300 * dt;
+      p.vx *= (1 - dt * 2);
+    }
+  }
+
+  // --- Draw ---
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(-12, -12, W + 24, H + 24);
+
+    // subtle grid
+    ctx.strokeStyle = P.rule;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1;
+    for (var gx = 40; gx < W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+
+    // hazards
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (var i = 0; i < hazards.length; i++) {
+      var o = hazards[i];
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      ctx.rotate(o.rot);
+      ctx.fillStyle = '#b3261e';
+      roundRect(-o.w / 2, -o.h / 2, o.w, o.h, 4); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '600 12px ' + P.sans;
+      ctx.fillText(o.label, 0, 1);
+      ctx.restore();
+    }
+
+    // orbs
+    for (var j = 0; j < orbs.length; j++) {
+      var b = orbs[j];
+      ctx.save();
+      ctx.shadowColor = P.accent;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = P.accent;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = P.paper;
+      ctx.font = '600 10px ' + P.sans;
+      ctx.fillText('tok', b.x, b.y + 0.5);
+      ctx.restore();
+    }
+
+    // ship
+    if (state !== 'over') {
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.fillStyle = P.ink;
+      roundRect(-ship.w / 2, -ship.h / 2, ship.w, ship.h, 5); ctx.fill();
+      ctx.fillStyle = P.accent;
+      ctx.fillRect(-ship.w / 2 + 5, -2, ship.w - 10, 4);
+      ctx.fillStyle = P.paper;
+      ctx.font = '700 9px ' + P.sans;
+      ctx.fillText('RTX', 0, -ship.h / 2 + 6);
+      // thruster
+      ctx.fillStyle = P.accent;
+      ctx.globalAlpha = 0.5 + Math.random() * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(-6, ship.h / 2); ctx.lineTo(6, ship.h / 2); ctx.lineTo(0, ship.h / 2 + 8 + Math.random() * 5);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    // particles
+    for (var k = 0; k < particles.length; k++) {
+      var p = particles[k];
+      ctx.globalAlpha = 1 - p.t / p.life;
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
+    }
+    ctx.globalAlpha = 1;
+
+    // HUD
+    ctx.textAlign = 'left';
+    ctx.fillStyle = P.ink;
+    ctx.font = '600 16px ' + P.sans;
+    ctx.fillText(String(Math.floor(score)), 14, 24);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = P.muted;
+    ctx.font = '500 11px ' + P.sans;
+    ctx.fillText('BEST ' + best, W - 14, 24);
+    if (combo > 1) {
+      ctx.fillStyle = P.accent;
+      ctx.font = '700 13px ' + P.sans;
+      ctx.fillText('\u00d7' + combo, W - 14, 44);
+    }
+
+    // overlays
+    if (state === 'menu' || state === 'over') {
+      ctx.fillStyle = P.paper;
+      ctx.globalAlpha = 0.82;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = P.ink;
+      if (state === 'menu') {
+        ctx.font = '700 30px ' + P.display;
+        ctx.fillText('LOCAL FIRST', W / 2, H / 2 - 70);
+        ctx.font = '400 13px ' + P.sans;
+        ctx.fillStyle = P.muted;
+        ctx.fillText('Drag or \u2190 \u2192 to steer the chip.', W / 2, H / 2 - 30);
+        ctx.fillText('Dodge 429 \u00b7 API $$ \u00b7 LAG \u00b7 TOS.', W / 2, H / 2 - 10);
+        ctx.fillText('Grab tok orbs for combo points.', W / 2, H / 2 + 10);
+      } else {
+        ctx.font = '700 26px ' + P.display;
+        ctx.fillText('RATE LIMITED', W / 2, H / 2 - 60);
+        ctx.font = '600 20px ' + P.sans;
+        ctx.fillStyle = P.ink;
+        ctx.fillText('SCORE  ' + Math.floor(score), W / 2, H / 2 - 18);
+        ctx.font = '500 13px ' + P.sans;
+        ctx.fillStyle = P.muted;
+        ctx.fillText('BEST  ' + best, W / 2, H / 2 + 6);
+      }
+      var pulse = 0.6 + 0.4 * Math.sin(performance.now() / 300);
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = P.accent;
+      ctx.font = '600 14px ' + P.sans;
+      ctx.fillText(state === 'menu' ? 'TAP OR PRESS SPACE TO START' : 'TAP OR PRESS SPACE TO PLAY AGAIN', W / 2, H / 2 + 60);
+      ctx.globalAlpha = 1;
+    }
+
+    if (flash > 0) {
+      ctx.fillStyle = '#b3261e';
+      ctx.globalAlpha = flash * 0.25;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // --- Loop ---
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
