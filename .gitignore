@@ -3,4 +3,5 @@ private/
 
 # Local build output and Python caches
 _site/
+.cloudflare/
 __pycache__/

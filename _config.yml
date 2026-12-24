@@ -7,7 +7,7 @@ author_cite: Crooijmans, Dimitri F.   # surname first, as in a citation
 
 markdown: kramdown
 permalink: /articles/:title/
-exclude: [tools, README.md, private]
+exclude: [tools, README.md, AGENTS.md, private, assets/insta, cloudflare.config.ts, .cloudflare, node_modules, Gemfile, Gemfile.lock]
 defaults:
   - scope: { type: posts }
     values: { layout: post, kind: essay }
