@@ -1,0 +1,452 @@
+---
+layout: default
+title: Hermes
+permalink: /hermes/
+description: "Why a phone-to-workstation agent is actually useful when you already have a disciplined Linux setup: voice-to-vault capture, library retrieval, mobile CLI triggers, and quiet digests."
+---
+
+<style>
+  .hm-wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  .hm-hero { padding: 72px 0 48px; border-bottom: 1px solid var(--rule); }
+  .hm-hero .kicker { margin-bottom: 12px; }
+  .hm-hero h1 {
+    font-family: var(--display);
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    line-height: 1.05;
+    margin: 0 0 16px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .hm-hero .hm-sub {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-width: 640px;
+    margin: 0 0 24px;
+  }
+  .hm-thesis {
+    border-left: 3px solid var(--accent);
+    padding: 4px 0 4px 20px;
+    max-width: 640px;
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+  .hm-thesis em { color: var(--ink-2); font-style: normal; border-bottom: 1px solid var(--rule-strong); }
+
+  /* Sections */
+  .hm-section { padding: 56px 0; border-bottom: 1px solid var(--rule); }
+  .hm-section:last-of-type { border-bottom: none; }
+  .hm-section > .hm-wrap > .label { margin-bottom: 8px; }
+  .hm-section h2 {
+    font-family: var(--display);
+    font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0 0 28px;
+    color: var(--ink);
+  }
+
+  /* Section 2: not-for / for */
+  .hm-split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .hm-col h3 {
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 16px;
+    color: var(--muted);
+  }
+  .hm-col-hm h3 { color: var(--accent); }
+  .hm-list { list-style: none; margin: 0; padding: 0; }
+  .hm-list li {
+    font-family: var(--serif);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+    padding: 10px 0 10px 22px;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+  }
+  .hm-list li:last-child { border-bottom: none; }
+  .hm-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18px;
+    width: 8px;
+    height: 1px;
+    background: var(--rule-strong);
+  }
+  .hm-col-hm .hm-list li::before { background: var(--accent); width: 10px; }
+  .hm-list strong { color: var(--ink); font-weight: 600; }
+
+  /* Section 3: workflow switcher */
+  .hm-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .hm-tab {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 10px 16px;
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .hm-tab:hover { background: var(--soft); color: var(--ink); }
+  .hm-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hm-tab[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .hm-panel {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 32px;
+  }
+  .hm-panel[hidden] { display: none; }
+  .hm-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 16px; align-items: start; }
+  .hm-step .hm-step-label {
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .hm-step p {
+    font-family: var(--serif);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+    margin: 0;
+  }
+  .hm-step p strong { color: var(--ink); font-weight: 600; }
+  .hm-arrow {
+    align-self: center;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 1.1rem;
+    padding-top: 18px;
+  }
+  .hm-panel-note {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--serif);
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* Section 4: architecture */
+  .hm-arch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 24px 0 8px;
+  }
+  .hm-node {
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    background: var(--paper-2);
+    padding: 14px 24px;
+    text-align: center;
+    min-width: 240px;
+  }
+  .hm-node .hm-node-title {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .hm-node .hm-node-sub {
+    font-family: var(--serif);
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .hm-node-hm { border-color: var(--accent); }
+  .hm-node-hm .hm-node-title { color: var(--accent); }
+  .hm-connector {
+    width: 1px;
+    height: 32px;
+    background: var(--rule-strong);
+    position: relative;
+  }
+  .hm-connector::after {
+    content: "▼";
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.55rem;
+    color: var(--muted);
+  }
+  .hm-arch-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  .hm-arch-row .hm-node { flex: 1 1 180px; min-width: 160px; }
+  .hm-arch-caption {
+    margin-top: 24px;
+    font-family: var(--serif);
+    font-size: 0.92rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 560px;
+    line-height: 1.55;
+  }
+
+  /* Colophon */
+  .hm-colophon { padding: 48px 0 72px; }
+  .hm-colophon p {
+    font-family: var(--serif);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0;
+  }
+
+  /* Mobile */
+  @media (max-width: 760px) {
+    .hm-hero { padding: 48px 0 36px; }
+    .hm-split { grid-template-columns: 1fr; gap: 28px; }
+    .hm-flow { grid-template-columns: 1fr; gap: 20px; }
+    .hm-arrow { padding-top: 0; transform: rotate(90deg); transform-origin: left center; justify-self: start; }
+    .hm-panel { padding: 24px 20px; }
+    .hm-tabs { gap: 6px; }
+    .hm-tab { padding: 9px 12px; font-size: 0.8rem; }
+  }
+  @media (max-width: 380px) {
+    .hm-wrap { padding: 0 16px; }
+    .hm-node { min-width: 0; width: 100%; }
+  }
+</style>
+
+<section class="hm-hero">
+  <div class="hm-wrap">
+    <div class="kicker">A phone-to-workstation bridge</div>
+    <h1>Hermes</h1>
+    <p class="hm-sub">An agent that lives between your phone and the Linux machine you already built — not another place to write code, but a way to reach what you built when you're away from the desk.</p>
+    <div class="hm-thesis">
+      <p>If you already run terminal agents at your desk, you don't need another coding IDE. You need a quiet mobile bridge: capture by voice, retrieve from your library, trigger the CLIs you already trust, and get told only when something actually matters.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hm-section">
+  <div class="hm-wrap">
+    <div class="label">01 — Honest accounting</div>
+    <h2>What it is not for</h2>
+    <div class="hm-split">
+      <div class="hm-col">
+        <h3>Would just be bloat</h3>
+        <ul class="hm-list">
+          <li><strong>Heavy desk coding.</strong> Your editor and desktop agent already do this better with a real screen and a keyboard.</li>
+          <li><strong>Replacing systemd timers.</strong> Scheduled jobs belong on the machine, not behind a chat bridge.</li>
+          <li><strong>Another chatbot.</strong> If you want open-ended conversation, you have that everywhere already.</li>
+          <li><strong>Cloud-dependent anything.</strong> A bridge that phones home to someone else's server is a liability, not a feature.</li>
+        </ul>
+      </div>
+      <div class="hm-col hm-col-hm">
+        <h3>Actually removes friction</h3>
+        <ul class="hm-list">
+          <li><strong>Phone-to-workstation capture.</strong> Thoughts arrive on a walk; they land in your vault before you're home.</li>
+          <li><strong>Remote CLI triggers.</strong> Your existing scripts, runnable from anywhere via Telegram.</li>
+          <li><strong>Library retrieval.</strong> Ask for a passage or a file from your local collection; get it back in seconds.</li>
+          <li><strong>Quiet push digests.</strong> Silence by default. A nudge only when deadlines, backups, or watched pages need you.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hm-section">
+  <div class="hm-wrap">
+    <div class="label">02 — Use cases</div>
+    <h2>Four workflows that earn their keep</h2>
+
+    <div class="hm-tabs" role="tablist" aria-label="Hermes workflows">
+      <button class="hm-tab" role="tab" id="hm-tab-1" aria-controls="hm-panel-1" aria-selected="true">Voice-to-vault</button>
+      <button class="hm-tab" role="tab" id="hm-tab-2" aria-controls="hm-panel-2" aria-selected="false" tabindex="-1">Library retrieval</button>
+      <button class="hm-tab" role="tab" id="hm-tab-3" aria-controls="hm-panel-3" aria-selected="false" tabindex="-1">Mobile CLI triggers</button>
+      <button class="hm-tab" role="tab" id="hm-tab-4" aria-controls="hm-panel-4" aria-selected="false" tabindex="-1">Quiet digests</button>
+    </div>
+
+    <div class="hm-panel" role="tabpanel" id="hm-panel-1" aria-labelledby="hm-tab-1">
+      <div class="hm-flow">
+        <div class="hm-step">
+          <div class="hm-step-label">Input</div>
+          <p>A rambled voice memo on a walk: half a thought, a name, a to-do, all tangled together.</p>
+        </div>
+        <div class="hm-arrow" aria-hidden="true">→</div>
+        <div class="hm-step">
+          <div class="hm-step-label">Local action</div>
+          <p>Transcribed by <strong>local Whisper</strong> on your workstation, then lightly cleaned — no summarizing, no invented content, no AI slop.</p>
+        </div>
+        <div class="hm-arrow" aria-hidden="true">→</div>
+        <div class="hm-step">
+          <div class="hm-step-label">Result</div>
+          <p>A clean Markdown note filed in the right folder of your vault, timestamped and searchable. You confirm receipt from the phone; that's it.</p>
+        </div>
+      </div>
+      <p class="hm-panel-note">The point isn't AI editing. It's that the capture-to-vault path is short enough that you stop losing thoughts to "I'll write it up later."</p>
+    </div>
+
+    <div class="hm-panel" role="tabpanel" id="hm-panel-2" aria-labelledby="hm-tab-2" hidden>
+      <div class="hm-flow">
+        <div class="hm-step">
+          <div class="hm-step-label">Input</div>
+          <p>A request from Telegram: a specific PDF or passage from your local library — or a paper/link forwarded from your phone.</p>
+        </div>
+        <div class="hm-arrow" aria-hidden="true">→</div>
+        <div class="hm-step">
+          <div class="hm-step-label">Local action</div>
+          <p>The agent searches your <strong>local book and paper library</strong>, pulls the file or passage, and for inbound links: renames and files them cleanly by author and title.</p>
+        </div>
+        <div class="hm-arrow" aria-hidden="true">→</div>
+        <div class="hm-step">
+          <div class="hm-step-label">Result</div>
+          <p>The file lands back in your Telegram chat in seconds. Forwarded papers end up organized in the library without you touching a laptop.</p>
+        </div>
+      </div>
+      <p class="hm-panel-note">Your library is already indexed and local. The bridge just makes it reachable from wherever you are.</p>
+    </div>
+
+    <div class="hm-panel" role="tabpanel" id="hm-panel-3" aria-labelledby="hm-tab-3" hidden>
+      <div class="hm-flow">
+        <div class="hm-step">
+          <div class="hm-step-label">Input</div>
+          <p>A one-line message from your phone: "run the deadline sync," "check backup health," "sync bookmarks."</p>
+        </div>
+        <div class="hm-arrow" aria-hidden="true">→</div>
+        <div class="hm-step">
+          <div class="hm-step-label">Local action</div>
+          <p>The agent invokes the <strong>existing CLIs you already wrote</strong> — your course-sync tool, your system health check, your research sync — no new code required.</p>
+        </div>
+        <div class="hm-arrow" aria-hidden="true">→</div>
+        <div class="hm-step">
+          <div class="hm-step-label">Result</div>
+          <p>A short reply with the outcome: what ran, what changed, what failed. The laptop stays closed.</p>
+        </div>
+      </div>
+      <p class="hm-panel-note">This is the whole argument in miniature: Hermes adds no capability of its own. It exposes the capability you already built, safely, to a device that's always in your pocket.</p>
+    </div>
+
+    <div class="hm-panel" role="tabpanel" id="hm-panel-4" aria-labelledby="hm-tab-4" hidden>
+      <div class="hm-flow">
+        <div class="hm-step">
+          <div class="hm-step-label">Input</div>
+          <p>A lightweight cron check on the workstation. No prompt, no interaction — just a scheduled look at things that matter.</p>
+        </div>
+        <div class="hm-arrow" aria-hidden="true">→</div>
+        <div class="hm-step">
+          <div class="hm-step-label">Local action</div>
+          <p>Compare against thresholds: <strong>upcoming deadlines, failed backups, watched pages</strong> that changed. If everything is fine, the check ends.</p>
+        </div>
+        <div class="hm-arrow" aria-hidden="true">→</div>
+        <div class="hm-step">
+          <div class="hm-step-label">Result</div>
+          <p>Silence — unless something needs attention, in which case one short push arrives with exactly what changed and why it matters.</p>
+        </div>
+      </div>
+      <p class="hm-panel-note">A digest that fires every day regardless is noise. A bridge that stays quiet until there's a reason to speak is infrastructure.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hm-section">
+  <div class="hm-wrap">
+    <div class="label">03 — Architecture</div>
+    <h2>The architecture in one glance</h2>
+    <div class="hm-arch">
+      <div class="hm-node">
+        <div class="hm-node-title">Phone / Telegram</div>
+        <div class="hm-node-sub">voice memos, text commands, forwarded links</div>
+      </div>
+      <div class="hm-connector" aria-hidden="true"></div>
+      <div class="hm-node hm-node-hm">
+        <div class="hm-node-title">Local Workstation</div>
+        <div class="hm-node-sub">your Linux box — the only machine that does the work</div>
+      </div>
+      <div class="hm-connector" aria-hidden="true"></div>
+      <div class="hm-arch-row">
+        <div class="hm-node">
+          <div class="hm-node-title">Whisper STT</div>
+          <div class="hm-node-sub">local transcription</div>
+        </div>
+        <div class="hm-node">
+          <div class="hm-node-title">Agent</div>
+          <div class="hm-node-sub">routing, filing, replies</div>
+        </div>
+        <div class="hm-node">
+          <div class="hm-node-title">CLIs · Vault · Library</div>
+          <div class="hm-node-sub">everything you already built</div>
+        </div>
+      </div>
+      <div class="hm-connector" aria-hidden="true"></div>
+      <div class="hm-node">
+        <div class="hm-node-title">Reply / File / Voice</div>
+        <div class="hm-node-sub">back to the phone — nothing else leaves the machine</div>
+      </div>
+    </div>
+    <p class="hm-arch-caption">One direction of trust: the phone is an input and output channel. All transcription, storage, and execution stay on the workstation. Telegram is the wire, not the brain.</p>
+  </div>
+</section>
+
+<section class="hm-colophon">
+  <div class="hm-wrap">
+    <p>Colophon — this page was written by Qwen4-35B-A3B running locally on an RTX 5090 via the Extensa inference engine. No cloud calls were made during its generation.</p>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.hm-tab'));
+    var panels = tabs.map(function (tab) {
+      return document.getElementById(tab.getAttribute('aria-controls'));
+    });
+
+    function select(index, focus) {
+      tabs.forEach(function (tab, i) {
+        var active = i === index;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+      });
+      if (focus) tabs[index].focus();
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(i, false); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next !== null) {
+          e.preventDefault();
+          select(next, true);
+        }
+      });
+    });
+  })();
+</script>
